@@ -181,6 +181,26 @@
   </div>
 
   <!-- =====================================================================
+       MODAL DE CONFIRMACIÓN DE ENVÍO POR EMAIL (PORTAPAPELES + MAIL ASESORA)
+  ====================================================================== -->
+  <div id="email-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+      <div class="space-y-2">
+        <h3 class="font-bold text-slate-900 text-base">Envío de devolución por correo</h3>
+        <p id="email-confirm-mensaje" class="text-sm text-slate-700 leading-relaxed"></p>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" onclick="cerrarModalEmailConfirm()" class="px-4 py-2 rounded-full border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition">
+          Cancelar
+        </button>
+        <button type="button" onclick="confirmarYAbriEmail()" class="px-5 py-2 rounded-full bg-[#3b4859] hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
        ENCABEZADO SUPERIOR CORPORATIVO + STEPPER DE 3 PASOS
   ====================================================================== -->
   <header class="bg-white border-b border-slate-200 shadow-2xs">
@@ -359,32 +379,24 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <!-- Adjuntar audio de llamada -->
+          <!-- Adjuntar audio(s) de llamada -->
           <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-4 flex flex-col justify-between">
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-                Adjuntar audio de llamada
+                Adjuntar audio(s) de llamada
               </label>
-              <p class="text-xs text-slate-500 mb-3">Formatos de audio (.mp3, .wav, .ogg, .m4a)</p>
+              <p class="text-xs text-slate-500 mb-3">Podés seleccionar 1 o más audios (.mp3, .wav, .ogg, .m4a)</p>
               <div class="flex flex-wrap items-center gap-2.5">
                 <label for="input-audio" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-[#2563eb] hover:text-[#2563eb] text-xs font-semibold text-slate-700 shadow-2xs transition">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
-                  Seleccionar archivo
+                  Elegir archivos
                 </label>
                 <span id="audio-status-text" class="text-xs text-slate-500 truncate max-w-[200px]">Sin archivos seleccionados</span>
               </div>
-              <input type="file" id="input-audio" accept="audio/*" class="hidden" onchange="manejarSeleccionAudio(event)" />
+              <input type="file" id="input-audio" multiple accept="audio/*" class="hidden" onchange="manejarSeleccionAudio(event)" />
             </div>
 
-            <div id="audio-preview-box" class="hidden mt-3 pt-3 border-t border-slate-200 flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="text-blue-600 text-sm">🎵</span>
-                <span id="audio-filename" class="text-xs font-medium text-slate-800 truncate"></span>
-              </div>
-              <button type="button" onclick="quitarAudio()" class="text-xs font-semibold text-red-600 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 shrink-0">
-                Quitar
-              </button>
-            </div>
+            <div id="audio-list-box" class="hidden mt-3 pt-3 border-t border-slate-200 space-y-1.5 max-h-36 overflow-y-auto"></div>
           </div>
 
           <!-- Adjuntar capturas de la gestión -->
@@ -761,568 +773,46 @@
       integracion: {
         googleScriptUrl: "",
         emailDestinoPorDefecto: "",
-        driveFolderId: ""
+        driveFolderId: "1oelDy5AJaXPHQm5YciCMJ7wOL6Jf2CDW"
+      },
+
+      // Correos individuales de cada asesora para el botón "Enviar por Email"
+      emailsAsesoras: {
+        "CECILIA KAUFFMAN": "cautp.cenedudes@gmail.com",
+        "GIULIANA GIULIANI": "giuligiuliani2002@gmail.com",
+        "AGUSTINA MERA": "causanmartin1887@gmail.com",
+        "MAGALI CASAS": "infocenedudescls@gmail.com",
+        "LOURDES PEREYRA": "infocenedudesmunro@gmail.com",
+        "MILAGROS PERALTA": "navimi2003@gmail.com",
+        "NICOLE RIOS": "riosdominiquenicole@gmail.com",
+        "MAITENA HEREDIA": "infotorcuato@gmail.com",
+        "BRISA VARGAS": "bvargassiglo21@gmail.com",
+        "ROMINA MONTENEGRO": "rominamontenegroues21@gmail.com",
+        "MARIA LIÑARES": "marialinaressiglo@gmail.com",
+        "CANDELA URBANO": "siglo21candelau@gmail.com",
+        "AGUSTINA OLIVIERI": "infobanfieldcenedudes2@gmail.com",
+        "MARIANELA RAC": "infolomascenedudes@gmail.com",
+        "CANDELA NUÑEZ": "siglo21candelanunez@gmail.com"
       },
 
       // Listas desplegables de la Pantalla 1 (Datos)
       listas: {
-        asesoras: [
-          "AGUSTINA MERA",
-          "AGUSTINA OLIVIERI",
-          "BRISA VARGAS",
-          "CANDELA NUÑEZ",
-          "CANDELA URBANO",
-          "CECILIA KAUFFMAN",
-          "GIULIANA GIULIANI",
-          "LOURDES PEREYRA",
-          "MAGALI CASAS",
-          "MAITENA HEREDIA",
-          "MARIA LIÑARES",
-          "MARIANELA RAC",
-          "MILAGROS PERALTA",
-          "NICOLE RIOS",
-          "ROMINA MONTENEGRO"
-        ],
-        departamentos: [
-          "SIGLO",
-          "TECLAB"
-        ],
-        evaluadores: [
-          "PAULA RUEDA",
-          "GIULIANA GIULIANI",
-          "CAMILA MEDINA",
-          "LOURDES ARIAS",
-          "ROMINA MORALES"
-        ],
-        estados: [
-          "GRAL",
-          "PC",
-          "NI",
-          "RECUPERO"
-        ],
-        caus: [
-          "SMI02",
-          "DTC01",
-          "CLS01",
-          "SMT04",
-          "HLM01",
-          "MUN02",
-          "BFD02",
-          "TMP02",
-          "LDZ02"
-        ]
-      },
-
-      // Plantillas de evaluación
-      plantillas: {
-        "REINSCRIPCIÓN": {
-          nombreCorto: "Reinscripción",
-          tituloAtributos: "Atributos evaluados Reinscripción",
-          criticos: [
-            {
-              id: "ri_crit_1",
-              titulo: "Falta de Respeto/Trato inadecuado",
-              descripcion: "Trato inadecuado, insultos o agresión verbal al alumno."
-            },
-            {
-              id: "ri_crit_2",
-              titulo: "RI Fraudulenta/Información Falsa",
-              descripcion: "Prometer condiciones inexistentes o engañar deliberadamente."
-            }
-          ],
-          bloques: [
-            {
-              id: "ri_b1",
-              titulo: "1. Uso de plataformas (CRM, Omnileads y Dialektika)",
-              anclaCorta: "1 Uso de plataformas...",
-              peso: 25,
-              items: [
-                {
-                  id: "ri_b1_1",
-                  titulo: "Dialektika: Mensaje consolidado",
-                  pesoTexto: "3,57%",
-                  peso: 3.5714,
-                  descripcion: "Saludo, estado de cursada y desarrollo de la consulta en un único bloque. No gasta msjs extras."
-                },
-                {
-                  id: "ri_b1_2",
-                  titulo: "Dialektika y Omnileads: Autonomía y Pre-chequeo",
-                  pesoTexto: "3,57%",
-                  peso: 3.5714,
-                  descripcion: "Revisa sistemas internos y legajo; no solicita datos que ya posee (DNI/materia)."
-                },
-                {
-                  id: "ri_b1_3",
-                  titulo: "Omnileads: Volumen de llamados",
-                  pesoTexto: "3,57%",
-                  peso: 3.5714,
-                  descripcion: "Cantidad de llamados acorde a objetivos (teniendo en cuenta excepciones de imposibilidad y casos particulares). 25 llamados diarios."
-                },
-                {
-                  id: "ri_b1_4",
-                  titulo: "CRM: Tipificación correcta",
-                  pesoTexto: "3,57%",
-                  peso: 3.5714,
-                  descripcion: "Estado y subestado correctos. Coinciden con el comentario."
-                },
-                {
-                  id: "ri_b1_5",
-                  titulo: "CRM: Recomendación de materias",
-                  pesoTexto: "3,57%",
-                  peso: 3.5714,
-                  descripcion: "Recomendación de materias correctamente asentada en el CRM."
-                },
-                {
-                  id: "ri_b1_6",
-                  titulo: "CRM: Interacciones",
-                  pesoTexto: "3,57%",
-                  peso: 3.5714,
-                  descripcion: "Deja detallado lo que se habló con el alumno, si hubo intentos de contacto y la respuesta o no respuesta que se obtuvo."
-                },
-                {
-                  id: "ri_b1_7",
-                  titulo: "CRM: Próximo contacto",
-                  pesoTexto: "3,57%",
-                  peso: 3.5714,
-                  descripcion: "Hace uso de fecha de próximo contacto y la cumple."
-                }
-              ]
-            },
-            {
-              id: "ri_b2",
-              titulo: "2. Indagación y Empatía Comercial",
-              anclaCorta: "2 Indagación y Empatía...",
-              peso: 20,
-              items: [
-                {
-                  id: "ri_b2_1",
-                  titulo: "Consultar cómo quiere cursar",
-                  pesoTexto: "4%",
-                  peso: 4,
-                  descripcion: "Indaga disponibilidad y preferencia de cursada antes de bajar directo de 6 a 3 materias."
-                },
-                {
-                  id: "ri_b2_2",
-                  titulo: "Validar emociones y dificultades",
-                  pesoTexto: "4%",
-                  peso: 4,
-                  descripcion: "Escucha activa y empatía ante dificultades económicas o trabas del alumno."
-                },
-                {
-                  id: "ri_b2_3",
-                  titulo: "Información de inicio de RI",
-                  pesoTexto: "4%",
-                  peso: 4,
-                  descripcion: "Asegura que el alumno reciba la info con los mayores beneficios de reinscripción."
-                },
-                {
-                  id: "ri_b2_4",
-                  titulo: "Indagación de medios de pago",
-                  pesoTexto: "4%",
-                  peso: 4,
-                  descripcion: "Consulta sobre la tarjeta o banco que utiliza habitualmente el alumno."
-                },
-                {
-                  id: "ri_b2_5",
-                  titulo: "Indagación sobre otros descuentos (empresa amiga, monotributo, etc.)",
-                  pesoTexto: "4%",
-                  peso: 4,
-                  descripcion: "Pregunta sobre posibles descuentos corporativos o convenios para aplicar."
-                }
-              ]
-            },
-            {
-              id: "ri_b3",
-              titulo: "3. Bajada de Oferta y Aranceles",
-              anclaCorta: "3 Bajada de Oferta y Ar...",
-              peso: 25,
-              items: [
-                {
-                  id: "ri_b3_1",
-                  titulo: "Encuadre financiero sin asustar",
-                  pesoTexto: "6,25%",
-                  peso: 6.25,
-                  descripcion: "Explica precio, paquete que abona, opciones de pago (mat+tka/tkdif) y diferencias con período anterior sin alarmar."
-                },
-                {
-                  id: "ri_b3_2",
-                  titulo: "Recomendación de materias",
-                  pesoTexto: "6,25%",
-                  peso: 6.25,
-                  descripcion: "Explica con claridad las materias sugeridas y el porqué de la recomendación."
-                },
-                {
-                  id: "ri_b3_3",
-                  titulo: "Explicación de cuotas y descuentos",
-                  pesoTexto: "6,25%",
-                  peso: 6.25,
-                  descripcion: "Detalla claridad sobre descuentos comerciales, adicionales y cuotas."
-                },
-                {
-                  id: "ri_b3_4",
-                  titulo: "Ofrecimiento de pago semestral/bimestral/matrícula",
-                  pesoTexto: "6,25%",
-                  peso: 6.25,
-                  descripcion: "Ofrece alternativas de pago y combinaciones de medios de pago."
-                }
-              ]
-            },
-            {
-              id: "ri_b4",
-              titulo: "4. Objeción, Cierre y Recontacto",
-              anclaCorta: "4 Objeción, Cierre y Rec...",
-              peso: 30,
-              items: [
-                {
-                  id: "ri_b4_1",
-                  titulo: "Rebate de objeciones: Precio/Valor",
-                  pesoTexto: "3,75%",
-                  peso: 3.75,
-                  descripcion: "Explica precio y hace hincapié en que el descuento actual es muy alto y conviene aprovecharlo ahora."
-                },
-                {
-                  id: "ri_b4_2",
-                  titulo: "Rebate de objeciones: Argumento de ahorro y comparación",
-                  pesoTexto: "3,75%",
-                  peso: 3.75,
-                  descripcion: "Explica por qué es beneficioso abonar ahora, comparando con lo abonado anteriormente y cuál es el ahorro con los descuentos aplicados."
-                },
-                {
-                  id: "ri_b4_3",
-                  titulo: "Rebate de objeciones: Ofrece otros medios de pago",
-                  pesoTexto: "3,75%",
-                  peso: 3.75,
-                  descripcion: "Brinda alternativas de pago viables cuando el alumno no dispone de tarjeta."
-                },
-                {
-                  id: "ri_b4_4",
-                  titulo: "Rebate de objeciones: Ofrece arancel A",
-                  pesoTexto: "3,75%",
-                  peso: 3.75,
-                  descripcion: "Ofrece alternativas de cursada/arancel A cuando no puede abonar el paquete completo."
-                },
-                {
-                  id: "ri_b4_5",
-                  titulo: "Pacta recontacto clave",
-                  pesoTexto: "5%",
-                  peso: 5,
-                  descripcion: "Agenda fecha y hora específica de seguimiento, especialmente para fechas críticas como cierre de tarjeta o finalización de cuotas."
-                },
-                {
-                  id: "ri_b4_6",
-                  titulo: "No deja que el alumno maneje la llamada",
-                  pesoTexto: "5%",
-                  peso: 5,
-                  descripcion: "Mantiene la calma y ofrece opciones con seguridad aunque el alumno sea seco o difícil. Siempre lleva el control."
-                },
-                {
-                  id: "ri_b4_7",
-                  titulo: "Cierre",
-                  pesoTexto: "5%",
-                  peso: 5,
-                  descripcion: "Intenta que el alumno abone lo antes posible para evitar dilatar el pago. Pregunta si quiere abonar hoy y envía el link de pago si es necesario."
-                }
-              ]
-            }
-          ],
-          gestion: [
-            {
-              id: "ri_g1",
-              pregunta: "¿Se cerró la RI en la gestión?",
-              descripcion: "Logró concretar la reinscripción (pago/matrícula) durante el contacto auditado.",
-              opciones: ["Sí", "No", "N/A"]
-            },
-            {
-              id: "ri_g2",
-              pregunta: "¿Logró combinar RI con Académicos?",
-              descripcion: "Aprovechó el llamado de RI para realizar seguimiento académico (TPs, parciales, regularidad) y viceversa.",
-              opciones: ["Sí", "No", "N/A"]
-            },
-            {
-              id: "ri_g3",
-              pregunta: "¿Utiliza correctamente las métricas y apartados del CRM (Retención y Persistencia)?",
-              descripcion: "Analiza Mi Reinscripción, Proyección (General/1ra Cohorte), Objetivo Mes a Mes, CMA, Proyección Académica, Pendientes de entrega/rendir y Alumnos en libre por nota para priorizar y organizar su día.",
-              opciones: ["Sí", "No", "N/A"]
-            },
-            {
-              id: "ri_g4",
-              pregunta: "¿Utiliza correctamente las herramientas propias de Siglo 21 (BC y La Nube)?",
-              descripcion: "Consulta y aplica Base de Conocimiento (BC) y La Nube para validar normativas, aranceles, procesos y comunicados vigentes.",
-              opciones: ["Sí", "No", "N/A"]
-            },
-            {
-              id: "ri_g5",
-              pregunta: "¿Cumple con las tareas diarias y campañas en tiempo y forma?",
-              descripcion: "Gestiona en plazo las campañas asignadas en HubSpot y respeta los bloques horarios establecidos para RI y Seguimiento Académico.",
-              opciones: ["Sí", "No", "N/A"]
-            }
-          ],
-          contexto: [
-            {
-              id: "ri_ctx1",
-              pregunta: "¿Tuvo imposibilidad de llamar por temas del CAU (internet/ruido)?",
-              opciones: ["Sí", "No"]
-            },
-            {
-              id: "ri_ctx2",
-              pregunta: "¿Tuvo asignaciones especiales que ocupan tiempo de asesoramiento (OpenClass/Pre21/Exámenes)?",
-              opciones: ["Sí", "No"]
-            }
-          ]
-        },
-
-        "SEGUIMIENTO ACADÉMICO": {
-          nombreCorto: "Seguimiento Académico",
-          tituloAtributos: "Atributos evaluados - Seguimiento académico",
-          criticos: [
-            {
-              id: "sa_crit_1",
-              titulo: "Falta de Respeto/Trato inadecuado",
-              descripcion: "Trato inadecuado, insultos o agresión verbal al alumno."
-            },
-            {
-              id: "sa_crit_2",
-              titulo: "Información Académica Falsa/Negligencia Grave",
-              descripcion: "Brindar fechas, correlatividades o condiciones de aprobación erróneas que perjudiquen la cursada."
-            }
-          ],
-          bloques: [
-            {
-              id: "sa_b1",
-              titulo: "1. Uso de plataformas (CRM, Omnileads y Dialektika)",
-              anclaCorta: "1 Uso de plataformas...",
-              peso: 20,
-              items: [
-                {
-                  id: "sa_b1_1",
-                  titulo: "Dialektika: Mensaje consolidado",
-                  pesoTexto: "3%",
-                  peso: 3,
-                  descripcion: "Saludo, estado de cursada y desarrollo de la consulta en un único bloque. No gasta msjs extras."
-                },
-                {
-                  id: "sa_b1_2",
-                  titulo: "Dialektika y Omnileads: Autonomía y Pre-chequeo",
-                  pesoTexto: "3%",
-                  peso: 3,
-                  descripcion: "Revisa portal del alumno, CRM y legajo antes de contactar; no solicita datos que ya posee (DNI, materia o condición)."
-                },
-                {
-                  id: "sa_b1_3",
-                  titulo: "Omnileads: Frecuencia y prioridad de llamados",
-                  pesoTexto: "5%",
-                  peso: 5,
-                  descripcion: "Mantiene frecuencia de llamados acorde a objetivos, dando prioridad a NI, PC y alumnos críticos."
-                },
-                {
-                  id: "sa_b1_4",
-                  titulo: "CRM: Recomendación de materias",
-                  pesoTexto: "3%",
-                  peso: 3,
-                  descripcion: "Sugerencia académica y correlatividades correctamente asentadas en CRM."
-                },
-                {
-                  id: "sa_b1_5",
-                  titulo: "CRM: Interacciones y seguimiento",
-                  pesoTexto: "3%",
-                  peso: 3,
-                  descripcion: "Deja detallado en comentarios lo hablado con el alumno, intentos de contacto, respuesta y no respuesta, estado de TPs/parciales."
-                },
-                {
-                  id: "sa_b1_6",
-                  titulo: "CRM: Próximo contacto",
-                  pesoTexto: "3%",
-                  peso: 3,
-                  descripcion: "Hace uso de fecha de próximo contacto en agenda para seguimiento académico y la cumple."
-                }
-              ]
-            },
-            {
-              id: "sa_b2",
-              titulo: "2. Indagación y Empatía Académica",
-              anclaCorta: "2 Indagación y Empatía...",
-              peso: 25,
-              items: [
-                {
-                  id: "sa_b2_1",
-                  titulo: "Indaga situación y tiempos de cursada",
-                  pesoTexto: "6,25%",
-                  peso: 6.25,
-                  descripcion: "Consulta disponibilidad horaria, ritmo de estudio y preferencias antes de recomendar carga de materias o estrategias."
-                },
-                {
-                  id: "sa_b2_2",
-                  titulo: "Valida emociones y dificultades académicas",
-                  pesoTexto: "6,25%",
-                  peso: 6.25,
-                  descripcion: "Escucha activa, contención y empatía ante frustraciones, nervios de examen, desaprobados o falta de tiempo."
-                },
-                {
-                  id: "sa_b2_3",
-                  titulo: "Detección temprana de riesgos de abandono",
-                  pesoTexto: "6,25%",
-                  peso: 6.25,
-                  descripcion: "Identifica alertas (materias libres por nota, TPs vencidos, baja actividad en campus) para intervenir a tiempo."
-                },
-                {
-                  id: "sa_b2_4",
-                  titulo: "Indagación integral de cursada (Checklist NI/Avance)",
-                  pesoTexto: "6,25%",
-                  peso: 6.25,
-                  descripcion: "En alumnos nuevos (NI/PC) o en curso, verifica ingreso al portal, materiales y comprensión de modalidad (ED/Home)."
-                }
-              ]
-            },
-            {
-              id: "sa_b3",
-              titulo: "3. Acompañamiento en Vencimientos, Parciales y Simuladores",
-              anclaCorta: "3 Acompañamiento en...",
-              peso: 25,
-              items: [
-                {
-                  id: "sa_b3_1",
-                  titulo: "Recordatorios oportunos de vencimientos de TPs",
-                  pesoTexto: "6,25%",
-                  peso: 6.25,
-                  descripcion: "Anticipa y recuerda con tiempo las fechas límite de entrega de Trabajos Prácticos (TP 1 a TP 4), evitando demoras en la entrega."
-                },
-                {
-                  id: "sa_b3_2",
-                  titulo: "Acompañamiento e inscripción a parciales",
-                  pesoTexto: "6,25%",
-                  peso: 6.25,
-                  descripcion: "Informa plazos, recuerda la inscripción a Parcial 1 y Parcial 2 en fecha y verifica que tenga turno/fecha asignada."
-                },
-                {
-                  id: "sa_b3_3",
-                  titulo: "Insistencia activa con simuladores",
-                  pesoTexto: "6,25%",
-                  peso: 6.25,
-                  descripcion: "Promueve el uso de simuladores previos al examen para asegurar la aprobación."
-                },
-                {
-                  id: "sa_b3_4",
-                  titulo: "Seguimiento para regularidad, promoción y rehacer trabajos prácticos",
-                  pesoTexto: "6,25%",
-                  peso: 6.25,
-                  descripcion: "Explica con claridad las condiciones para promocionar o regularizar la materia e insiste en rehacer TP MEC o instancias pendientes."
-                }
-              ]
-            },
-            {
-              id: "sa_b4",
-              titulo: "4. Liderazgo de Gestión, Cierre y Recontacto Académico",
-              anclaCorta: "4 Liderazgo de Gestión...",
-              peso: 30,
-              items: [
-                {
-                  id: "sa_b4_1",
-                  titulo: "Rebate de objeciones y motivación para continuar",
-                  pesoTexto: "6%",
-                  peso: 6,
-                  descripcion: "Supera excusas de falta de tiempo o desánimo, reforzando el valor de avanzar y no perder la regularidad de cursada."
-                },
-                {
-                  id: "sa_b4_2",
-                  titulo: "Brinda herramientas de la universidad",
-                  pesoTexto: "6%",
-                  peso: 6,
-                  descripcion: "Ofrece talleres, gabinete de bienestar, encuentros con directores de carrera y tutores virtuales para que el alumno avance o se reincorpore a la cursada, según su situación particular."
-                },
-                {
-                  id: "sa_b4_3",
-                  titulo: "Guia al alumno cuando está equivocado con su cursada",
-                  pesoTexto: "6%",
-                  peso: 6,
-                  descripcion: "Acompañarlo paso a paso para que entienda dónde está la confusión (en el portal o reglamento) con buena predisposición, aunque el alumno esté enojado. No darle la razón solo para evitar conflictos."
-                },
-                {
-                  id: "sa_b4_4",
-                  titulo: "Pacta recontacto académico clave",
-                  pesoTexto: "6%",
-                  peso: 6,
-                  descripcion: "Agenda día y hora específica de seguimiento (post-entrega de TP, post-parcial o cierre de módulo) sin esperar que vuelva solo."
-                },
-                {
-                  id: "sa_b4_5",
-                  titulo: "Cierre con acción concreta en portal",
-                  pesoTexto: "6%",
-                  peso: 6,
-                  descripcion: "Finaliza la gestión verificando que el alumno sepa exactamente qué paso realizar hoy en campus (hacer o rehacer TP, inscripción a parcial o simulador)."
-                }
-              ]
-            }
-          ],
-          gestion: [
-            {
-              id: "sa_g1",
-              pregunta: "¿Se resolvió o encauzó la gestión académica del alumno?",
-              descripcion: "Logró que el alumno regularice su situación, confirme inscripción a parcial, entregue TP o despeje su consulta en el contacto.",
-              opciones: ["Sí", "No", "N/A"]
-            },
-            {
-              id: "sa_g2",
-              pregunta: "¿Logró combinar Seguimiento Académico con RI?",
-              descripcion: "Aprovechó el llamado o chat académico para indagar estado de reinscripción/pagos y viceversa.",
-              opciones: ["Sí", "No", "N/A"]
-            },
-            {
-              id: "sa_g3",
-              pregunta: "¿Utiliza correctamente las métricas y apartados del CRM (Retención y Persistencia)?",
-              descripcion: "Analiza CMA (materias aprobadas por alumno), Proyección Académica (promoción/regularidad/libre por nota), Pendientes de entrega/rendir (TP 1-4 sin hacer, parciales sin fecha o no rendidos) y Alumnos en libre por nota para organizar su día.",
-              opciones: ["Sí", "No", "N/A"]
-            },
-            {
-              id: "sa_g4",
-              pregunta: "¿Utiliza correctamente las herramientas propias de Siglo 21 (BC y La Nube)?",
-              descripcion: "Consulta y aplica Base de Conocimiento (BC) y La Nube para validar reglamentos académicos, calendario de exámenes, correlatividades y procesos vigentes.",
-              opciones: ["Sí", "No", "N/A"]
-            },
-            {
-              id: "sa_g5",
-              pregunta: "¿Cumple con las tareas diarias y campañas en tiempo y forma?",
-              descripcion: "Envía en plazo los recordatorios semanales de vencimientos de TPs e inscripciones a parciales, gestiona campañas de HubSpot y respeta los horarios asignados para Académicos y RI.",
-              opciones: ["Sí", "No", "N/A"]
-            }
-          ],
-          contexto: [
-            {
-              id: "sa_ctx1",
-              pregunta: "¿Tuvo imposibilidad de llamar por temas del CAU (internet/ruido)?",
-              opciones: ["Sí", "No"]
-            },
-            {
-              id: "sa_ctx2",
-              pregunta: "¿Tuvo asignaciones especiales que ocupan tiempo de asesoramiento (OpenClass/Pre21/Exámenes presenciales)?",
-              opciones: ["Sí", "No"]
-            }
-          ]
-        }
-      }
-    };
-
-    /**
-     * =========================================================================
-     * CÓDIGO DE GOOGLE APPS SCRIPT (Para mostrar y copiar en el Modal)
-     * =========================================================================
-     */
+// ... existing code ... -->
     const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
   try {
     var payload = JSON.parse(e.postData.contents);
     var action = payload.action || 'save_drive';
 
-    // 1. Obtener carpeta raíz de Google Drive (o la raíz principal si no se indicó ID)
-    var rootFolder;
-    if (payload.folderId && payload.folderId.trim() !== '') {
-      rootFolder = DriveApp.getFolderById(payload.folderId.trim());
-    } else {
-      rootFolder = DriveApp.getRootFolder();
-    }
+    // 1. Obtener carpeta raíz de Google Drive (usa tu carpeta configurada por defecto)
+    var defaultFolderId = '1oelDy5AJaXPHQm5YciCMJ7wOL6Jf2CDW';
+    var targetFolderId = (payload.folderId && payload.folderId.trim() !== '') ? payload.folderId.trim() : defaultFolderId;
+    var rootFolder = targetFolderId ? DriveApp.getFolderById(targetFolderId) : DriveApp.getRootFolder();
 
     var folderUrl = '';
+    var sheetUrl = '';
     var folderName = (payload.fecha || 'SinFecha') + ' - ' + (payload.asesora || 'Asesora') + ' - ' + (payload.alumno || 'Alumno');
 
-    // 2. Guardar Reporte + Audio + Capturas en Google Drive
+    // 2. Guardar Reporte + Audios + Capturas + Actualizar Planilla de Promedios en Drive
     if (action === 'save_drive' || action === 'both') {
       var auditFolder = rootFolder.createFolder(folderName);
       folderUrl = auditFolder.getUrl();
@@ -1330,8 +820,14 @@
       // Guardar reporte en texto plano
       auditFolder.createFile('Reporte_Auditoria.txt', payload.reporteTexto, MimeType.PLAIN_TEXT);
 
-      // Guardar audio si existe
-      if (payload.audio && payload.audio.base64) {
+      // Guardar audios si existen (soporta múltiples audios y retrocompatibilidad con 1 audio)
+      if (payload.audios && payload.audios.length > 0) {
+        payload.audios.forEach(function(aud) {
+          var audioBytes = Utilities.base64Decode(aud.base64);
+          var audioBlob = Utilities.newBlob(audioBytes, aud.mimeType || 'audio/mpeg', aud.name);
+          auditFolder.createFile(audioBlob);
+        });
+      } else if (payload.audio && payload.audio.base64) {
         var audioBytes = Utilities.base64Decode(payload.audio.base64);
         var audioBlob = Utilities.newBlob(audioBytes, payload.audio.mimeType || 'audio/mpeg', payload.audio.name);
         auditFolder.createFile(audioBlob);
@@ -1345,9 +841,12 @@
           auditFolder.createFile(capBlob);
         });
       }
+
+      // 3. Registrar auditoría y calcular promedio automático en Google Sheets
+      sheetUrl = registrarEnPlanillaPromedios(rootFolder, payload);
     }
 
-    // 3. Enviar por Email si se solicitó
+    // 4. Enviar por Email si se solicitó directamente al servidor
     if ((action === 'send_email' || action === 'both') && payload.emailTo) {
       var subject = 'Auditoría de Persistencia (' + payload.plantilla + ') - ' + payload.asesora + ' [' + payload.puntajeFinal + '%]';
       MailApp.sendEmail({
@@ -1360,7 +859,8 @@
     return ContentService.createTextOutput(JSON.stringify({
       status: 'ok',
       folderUrl: folderUrl,
-      folderName: folderName
+      folderName: folderName,
+      sheetUrl: sheetUrl
     })).setMimeType(ContentService.MimeType.JSON);
 
   } catch (err) {
@@ -1369,6 +869,90 @@
       message: err.toString()
     })).setMimeType(ContentService.MimeType.JSON);
   }
+}
+
+function registrarEnPlanillaPromedios(rootFolder, payload) {
+  var sheetTitle = 'Resumen Auditorías - Persistencia';
+  var files = rootFolder.getFilesByName(sheetTitle);
+  var ss;
+
+  if (files.hasNext()) {
+    ss = SpreadsheetApp.open(files.next());
+  } else {
+    ss = SpreadsheetApp.create(sheetTitle);
+    var file = DriveApp.getFileById(ss.getId());
+    file.moveTo(rootFolder);
+
+    // Configurar pestaña principal: Registro General
+    var sheetReg = ss.getSheets()[0];
+    sheetReg.setName('Registro General');
+    var headers = ['ASESORA', 'CAU', 'TIPO', 'ESTADO', 'AUDITORIA', 'ALUMNO', 'LEGAJO', 'NOTA', 'PROMEDIO'];
+    sheetReg.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheetReg.getRange(1, 1, 1, 8).setFontWeight('bold').setBackground('#e2e8f0').setHorizontalAlignment('center');
+    sheetReg.getRange(1, 9).setFontWeight('bold').setBackground('#ffff00').setHorizontalAlignment('center');
+    sheetReg.setFrozenRows(1);
+
+    // Configurar segunda pestaña: Resumen por Asesora
+    var sheetRes = ss.insertSheet('Resumen por Asesora');
+    var headersRes = ['ASESORA', 'CANT. AUDITORÍAS', 'PROMEDIO GENERAL'];
+    sheetRes.getRange(1, 1, 1, headersRes.length).setValues([headersRes]);
+    sheetRes.getRange(1, 1, 1, headersRes.length).setFontWeight('bold').setBackground('#1e3a8a').setFontColor('#ffffff').setHorizontalAlignment('center');
+    sheetRes.setFrozenRows(1);
+  }
+
+  var sheetReg = ss.getSheetByName('Registro General') || ss.getSheets()[0];
+  var nextRow = sheetReg.getLastRow() + 1;
+  var notaDecimal = (Number(payload.puntajeFinal) || 0) / 100;
+
+  var fila = [
+    payload.asesora || '',
+    payload.cau || '',
+    payload.tipoCorto || '',
+    payload.estado || '',
+    payload.fechaLatam || payload.fecha || '',
+    payload.alumnoNombre || '',
+    payload.alumnoDni || '',
+    notaDecimal,
+    ''
+  ];
+
+  sheetReg.getRange(nextRow, 1, 1, fila.length).setValues([fila]);
+  sheetReg.getRange(nextRow, 1, 1, 8).setHorizontalAlignment('center');
+  sheetReg.getRange(nextRow, 8).setNumberFormat('0%');
+
+  // Fórmula dinámica que calcula el promedio histórico de esa asesora
+  var celdaPromedio = sheetReg.getRange(nextRow, 9);
+  celdaPromedio.setFormula('=AVERAGEIF($A$2:$A, A' + nextRow + ', $H$2:$H)');
+  celdaPromedio.setNumberFormat('0%');
+  celdaPromedio.setFontWeight('bold');
+  celdaPromedio.setBackground('#ffff00');
+  celdaPromedio.setHorizontalAlignment('center');
+
+  // Actualizar tabla consolidada en "Resumen por Asesora"
+  var sheetRes = ss.getSheetByName('Resumen por Asesora');
+  if (sheetRes && payload.asesora) {
+    var lastResRow = sheetRes.getLastRow();
+    var asesoraExiste = false;
+    if (lastResRow >= 2) {
+      var nombres = sheetRes.getRange(2, 1, lastResRow - 1, 1).getValues();
+      for (var i = 0; i < nombres.length; i++) {
+        if (String(nombres[i][0]).trim() === String(payload.asesora).trim()) {
+          asesoraExiste = true;
+          break;
+        }
+      }
+    }
+    if (!asesoraExiste) {
+      var newResRow = lastResRow + 1;
+      sheetRes.getRange(newResRow, 1).setValue(payload.asesora);
+      sheetRes.getRange(newResRow, 2).setFormula('=COUNTIF(\\'Registro General\\'!$A$2:$A, A' + newResRow + ')').setHorizontalAlignment('center');
+      var promCell = sheetRes.getRange(newResRow, 3);
+      promCell.setFormula('=IFERROR(AVERAGEIF(\\'Registro General\\'!$A$2:$A, A' + newResRow + ', \\'Registro General\\'!$H$2:$H), 0)');
+      promCell.setNumberFormat('0%').setFontWeight('bold').setBackground('#fef08a').setHorizontalAlignment('center');
+    }
+  }
+
+  return ss.getUrl();
 }`;
 
     /**
@@ -1390,7 +974,7 @@
         alumnoDni: ""
       },
       adjuntos: {
-        audio: null,
+        audios: [],
         capturas: []
       },
       evaluacion: {
@@ -1407,8 +991,9 @@
       integracion: {
         googleScriptUrl: "",
         emailDestinoPorDefecto: "",
-        driveFolderId: ""
-      }
+        driveFolderId: "1oelDy5AJaXPHQm5YciCMJ7wOL6Jf2CDW"
+      },
+      pendingEmailAction: null
     };
 
     /**
@@ -1554,19 +1139,42 @@
      * =========================================================================
      */
     function manejarSeleccionAudio(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      STATE.adjuntos.audio = file;
-      document.getElementById("audio-status-text").textContent = "1 archivo seleccionado";
-      document.getElementById("audio-filename").textContent = `${file.name} (${formatearTamano(file.size)})`;
-      document.getElementById("audio-preview-box").classList.remove("hidden");
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+      STATE.adjuntos.audios = [...STATE.adjuntos.audios, ...files];
+      event.target.value = "";
+      renderizarListaAudios();
     }
 
-    function quitarAudio() {
-      STATE.adjuntos.audio = null;
-      document.getElementById("input-audio").value = "";
-      document.getElementById("audio-status-text").textContent = "Sin archivos seleccionados";
-      document.getElementById("audio-preview-box").classList.add("hidden");
+    function quitarAudio(index) {
+      STATE.adjuntos.audios.splice(index, 1);
+      renderizarListaAudios();
+    }
+
+    function renderizarListaAudios() {
+      const statusText = document.getElementById("audio-status-text");
+      const listBox = document.getElementById("audio-list-box");
+      const total = STATE.adjuntos.audios.length;
+
+      if (total === 0) {
+        statusText.textContent = "Sin archivos seleccionados";
+        listBox.classList.add("hidden");
+        listBox.innerHTML = "";
+        return;
+      }
+
+      statusText.textContent = `${total} audio(s) seleccionado(s)`;
+      listBox.classList.remove("hidden");
+      listBox.innerHTML = STATE.adjuntos.audios
+        .map(
+          (file, idx) => `
+          <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
+            <span class="truncate text-slate-700 font-medium">🎵 ${escaparHTML(file.name)} (${formatearTamano(file.size)})</span>
+            <button type="button" onclick="quitarAudio(${idx})" class="text-red-600 hover:text-red-800 font-bold px-1.5 shrink-0" title="Quitar audio">✕</button>
+          </div>
+        `
+        )
+        .join("");
     }
 
     function manejarSeleccionCapturas(event) {
@@ -2407,9 +2015,10 @@
       `;
 
       const adjuntosEl = document.getElementById("rep-adjuntos-box");
-      const audioTexto = STATE.adjuntos.audio
-        ? `🎵 Audio adjunto: <strong>${escaparHTML(STATE.adjuntos.audio.name)}</strong>`
-        : `🔇 Sin audio`;
+      const audioTexto =
+        STATE.adjuntos.audios.length > 0
+          ? `🎵 <strong>${STATE.adjuntos.audios.length} audio(s) de llamada:</strong> ${STATE.adjuntos.audios.map((f) => escaparHTML(f.name)).join(", ")}`
+          : `🔇 Sin audios`;
       const capturasTexto =
         STATE.adjuntos.capturas.length > 0
           ? `🖼️ <strong>${STATE.adjuntos.capturas.length} captura(s) de la gestión:</strong> ${STATE.adjuntos.capturas.map((f) => escaparHTML(f.name)).join(", ")}`
@@ -2450,7 +2059,13 @@
         ? `${STATE.datos.alumnoNombre}${STATE.datos.alumnoDni ? " (" + STATE.datos.alumnoDni + ")" : ""}`
         : STATE.datos.alumnoDni || "-";
 
-      const audioTxt = STATE.adjuntos.audio ? "audio de la llamada" : "sin audio";
+      const cantAudios = STATE.adjuntos.audios.length;
+      const audioTxt =
+        cantAudios === 0
+          ? "sin audio"
+          : cantAudios === 1
+            ? "1 audio de la llamada"
+            : `${cantAudios} audios de llamada`;
       const capturasTxt = `${STATE.adjuntos.capturas.length} captura(s)`;
 
       lineas.push(`📋 EVALUACIÓN DE CALIDAD — PERSISTENCIA (${tpl.nombreCorto.toUpperCase()})`);
@@ -2574,45 +2189,53 @@
       textarea.select();
       try {
         document.execCommand("copy");
-      } catch (err) {
-        console.error("Error al copiar con execCommand", err);
+      } catch (e) {
+        console.warn("No se pudo copiar al portapapeles", e);
       }
       document.body.removeChild(textarea);
     }
 
-    async function enviarPorEmail() {
+    function enviarPorEmail() {
       const textoReporte = construirTextoPlanoReporte();
       const res = calcularResultados();
       const tpl = CONFIG.plantillas[STATE.datos.plantilla];
-      const asunto = `Auditoría de Persistencia (${tpl.nombreCorto}) - ${STATE.datos.asesora || "Asesora"} [${res.puntajeFinal}%]`;
-      const emailDestino = STATE.integracion.emailDestinoPorDefecto || "";
+      const asesora = STATE.datos.asesora || "ASESORA";
+      const emailAsesora = CONFIG.emailsAsesoras[asesora] || STATE.integracion.emailDestinoPorDefecto || "";
+      const asunto = `Auditoría de Persistencia (${tpl.nombreCorto}) - ${asesora} [${res.puntajeFinal}%]`;
 
-      if (STATE.integracion.googleScriptUrl && emailDestino) {
-        try {
-          mostrarToast("Enviando correo mediante Google Apps Script...", "info");
-          await fetch(STATE.integracion.googleScriptUrl, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "send_email",
-              emailTo: emailDestino,
-              plantilla: tpl.nombreCorto,
-              asesora: STATE.datos.asesora || "Asesora",
-              puntajeFinal: res.puntajeFinal,
-              reporteTexto: textoReporte
-            })
-          });
-          mostrarToast(`Correo enviado a ${emailDestino}.`, "success");
-          return;
-        } catch (err) {
-          console.error(err);
-        }
+      // Copiar automáticamente el reporte completo al portapapeles antes de abrir el correo
+      copiarTextoPortapapeles(textoReporte);
+
+      STATE.pendingEmailAction = {
+        email: emailAsesora,
+        asunto: asunto
+      };
+
+      const msgEl = document.getElementById("email-confirm-mensaje");
+      if (emailAsesora) {
+        msgEl.innerHTML = `El reporte se copió al portapapeles. Se abrirá el correo para <strong>${escaparHTML(asesora)}</strong> (<span class="text-[#1e3a8a] font-medium">${escaparHTML(emailAsesora)}</span>); solo tenés que pegar (<strong>Ctrl + V</strong>) el contenido en el cuerpo del mail.`;
+      } else {
+        msgEl.innerHTML = `El reporte se copió al portapapeles. No se encontró un correo asignado para <strong>${escaparHTML(asesora)}</strong>; se abrirá tu gestor de correo para que completes el destinatario y pegues (<strong>Ctrl + V</strong>) el contenido.`;
       }
 
-      const mailtoUrl = `mailto:${encodeURIComponent(emailDestino)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(textoReporte)}`;
+      const modal = document.getElementById("email-confirm-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function cerrarModalEmailConfirm() {
+      const modal = document.getElementById("email-confirm-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function confirmarYAbriEmail() {
+      cerrarModalEmailConfirm();
+      if (!STATE.pendingEmailAction) return;
+
+      const { email, asunto } = STATE.pendingEmailAction;
+      const mailtoUrl = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(asunto)}`;
       window.open(mailtoUrl, "_blank");
-      mostrarToast("Abriendo tu cliente de correo con el reporte listo para enviar.", "info");
     }
 
     async function guardarEnGoogleDrive() {
@@ -2636,14 +2259,14 @@
         const tpl = CONFIG.plantillas[STATE.datos.plantilla];
         const textoReporte = construirTextoPlanoReporte();
 
-        let audioPayload = null;
-        if (STATE.adjuntos.audio) {
-          const b64Audio = await archivoABase64(STATE.adjuntos.audio);
-          audioPayload = {
-            name: STATE.adjuntos.audio.name,
-            mimeType: STATE.adjuntos.audio.type || "audio/mpeg",
+        const audiosPayload = [];
+        for (const audioFile of STATE.adjuntos.audios) {
+          const b64Audio = await archivoABase64(audioFile);
+          audiosPayload.push({
+            name: audioFile.name,
+            mimeType: audioFile.type || "audio/mpeg",
             base64: b64Audio
-          };
+          });
         }
 
         const capturasPayload = [];
@@ -2658,14 +2281,20 @@
 
         const payload = {
           action: "save_drive",
-          folderId: STATE.integracion.driveFolderId || "",
+          folderId: STATE.integracion.driveFolderId || "1oelDy5AJaXPHQm5YciCMJ7wOL6Jf2CDW",
           fecha: STATE.datos.fecha,
+          fechaLatam: formatearFechaLatam(STATE.datos.fecha),
           asesora: STATE.datos.asesora || "Sin_Asesora",
+          cau: STATE.datos.cau || "",
+          tipoCorto: STATE.datos.plantilla === "REINSCRIPCIÓN" ? "RI" : "SA",
+          estado: STATE.datos.estado || "",
+          alumnoNombre: STATE.datos.alumnoNombre || "",
+          alumnoDni: STATE.datos.alumnoDni || "",
           alumno: STATE.datos.alumnoNombre || STATE.datos.alumnoDni || "Sin_Alumno",
           plantilla: tpl.nombreCorto,
           puntajeFinal: res.puntajeFinal,
           reporteTexto: textoReporte,
-          audio: audioPayload,
+          audios: audiosPayload,
           capturas: capturasPayload
         };
 
@@ -2688,18 +2317,24 @@
 
         banner.classList.remove("hidden");
         if (data && data.folderUrl) {
+          const linkPlanillaHTML = data.sheetUrl
+            ? `<a href="${escaparHTML(data.sheetUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 underline hover:text-emerald-900">📊 Abrir planilla de promedios →</a>`
+            : "";
           banner.innerHTML = `
             <span class="text-emerald-700 font-semibold">✅ Guardado en Google Drive (${escaparHTML(data.folderName || "Carpeta creada")})</span>
-            <a href="${escaparHTML(data.folderUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#2563eb] underline hover:text-[#1e3a8a]">
-              Abrir carpeta en Drive →
-            </a>
+            <div class="flex flex-wrap items-center gap-3">
+              ${linkPlanillaHTML}
+              <a href="${escaparHTML(data.folderUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#2563eb] underline hover:text-[#1e3a8a]">
+                📁 Abrir carpeta en Drive →
+              </a>
+            </div>
           `;
         } else {
           banner.innerHTML = `
             <span class="text-emerald-700 font-semibold">✅ Solicitud enviada a Google Drive correctamente. Revisá tu carpeta de auditorías.</span>
           `;
         }
-        mostrarToast("Auditoría y archivos guardados en Google Drive.", "success");
+        mostrarToast("Auditoría, archivos y promedio guardados en Google Drive.", "success");
       } catch (err) {
         console.error(err);
         banner.classList.remove("hidden");
@@ -2757,7 +2392,9 @@
       document.getElementById("input-alumno-nombre").value = "";
       document.getElementById("input-alumno-dni").value = "";
 
-      quitarAudio();
+      STATE.adjuntos.audios = [];
+      document.getElementById("input-audio").value = "";
+      renderizarListaAudios();
       STATE.adjuntos.capturas = [];
       renderizarListaCapturas();
 
