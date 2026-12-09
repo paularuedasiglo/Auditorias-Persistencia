@@ -1,0 +1,3010 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auditoría de Persistencia · Reinscripción y Seguimiento Académico</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1e3a8a',
+              900: '#172554',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .pill-btn {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       TOAST / NOTIFICACIÓN FLOTANTE
+  ====================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- =====================================================================
+       MODAL DE CONFIGURACIÓN GOOGLE DRIVE / EMAIL + CÓDIGO APPS SCRIPT
+  ====================================================================== -->
+  <div id="config-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden my-8">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-[#1e3a8a] to-[#2563eb] px-6 py-4 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <h3 class="font-bold text-base sm:text-lg">Configurar Google Drive y Correo</h3>
+        </div>
+        <button type="button" onclick="cerrarModalConfig()" class="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Tabs -->
+      <div class="flex border-b border-slate-200 bg-slate-50 px-6 pt-2 gap-4">
+        <button type="button" id="tab-btn-conexion" onclick="cambiarTabConfig('conexion')" class="pb-2.5 text-sm font-semibold border-b-2 border-[#2563eb] text-[#1e3a8a]">
+          1. Parámetros de conexión
+        </button>
+        <button type="button" id="tab-btn-script" onclick="cambiarTabConfig('script')" class="pb-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700">
+          2. Código Google Apps Script (Copiar)
+        </button>
+      </div>
+
+      <!-- Tab 1: Parámetros -->
+      <div id="tab-content-conexion" class="p-6 space-y-4">
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Pegá aquí la URL de implementación de tu <strong>Google Apps Script</strong> y el correo destinatario por defecto. Estos datos se guardan localmente en tu navegador (y también podés dejarlos fijos en el bloque <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">CONFIG</code> del archivo HTML).
+        </p>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+            URL de Web App (Google Apps Script)
+          </label>
+          <input type="url" id="cfg-script-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#2563eb] focus:ring-2 focus:ring-blue-500/20 outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Email destinatario por defecto
+            </label>
+            <input type="email" id="cfg-default-email" placeholder="calidad@tuempresa.com"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#2563eb] focus:ring-2 focus:ring-blue-500/20 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              ID Carpeta raíz en Drive (Opcional)
+            </label>
+            <input type="text" id="cfg-folder-id" placeholder="Ej: 1A2b3C4d5E6f7G8h9I0j..."
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#2563eb] focus:ring-2 focus:ring-blue-500/20 outline-none" />
+          </div>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-900 space-y-1">
+          <p class="font-semibold">¿Cómo obtener el ID de tu carpeta de Drive?</p>
+          <p>Abrí tu carpeta en Google Drive y mirá la barra de direcciones: es el código largo después de <code class="bg-white/80 px-1 rounded">drive.google.com/drive/folders/</code>.</p>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2 border-t border-slate-100">
+          <button type="button" onclick="cerrarModalConfig()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">
+            Cancelar
+          </button>
+          <button type="button" onclick="guardarConfiguracionModal()" class="px-5 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1e3a8a] text-white text-sm font-semibold shadow-sm transition">
+            Guardar configuración
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Código Apps Script -->
+      <div id="tab-content-script" class="p-6 space-y-4 hidden">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs sm:text-sm text-slate-600">
+            Creá un proyecto en <strong>script.google.com</strong>, pegá este código y publicalo como <em>Aplicación web (Acceso: Cualquier usuario)</em>.
+          </p>
+          <button type="button" onclick="copiarCodigoAppsScript()" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1e3a8a] hover:bg-[#2563eb] text-white text-xs font-semibold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            Copiar código
+          </button>
+        </div>
+        <pre id="apps-script-code" class="bg-slate-900 text-slate-100 rounded-xl p-4 text-xs overflow-x-auto max-h-72 leading-relaxed font-mono select-all"></pre>
+        <div class="flex justify-end pt-2">
+          <button type="button" onclick="cerrarModalConfig()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL DE CONFIRMACIÓN PARA NUEVA EVALUACIÓN
+  ====================================================================== -->
+  <div id="confirm-reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900 text-base">¿Iniciar una nueva evaluación?</h3>
+          <p class="text-sm text-slate-600 mt-1">Se limpiarán todos los campos, puntajes y archivos adjuntos actuales para comenzar una auditoría desde cero.</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" onclick="cerrarModalReset()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">
+          Cancelar
+        </button>
+        <button type="button" onclick="ejecutarResetCompleto()" class="px-4 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1e3a8a] text-white text-sm font-semibold shadow-sm">
+          Sí, nueva evaluación
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL DE CONFIRMACIÓN DE ENVÍO POR EMAIL (PORTAPAPELES + MAIL ASESORA)
+  ====================================================================== -->
+  <div id="email-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+      <div class="space-y-2">
+        <h3 class="font-bold text-slate-900 text-base">Envío de devolución por correo</h3>
+        <p id="email-confirm-mensaje" class="text-sm text-slate-700 leading-relaxed"></p>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" onclick="cerrarModalEmailConfirm()" class="px-4 py-2 rounded-full border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition">
+          Cancelar
+        </button>
+        <button type="button" onclick="confirmarYAbriEmail()" class="px-5 py-2 rounded-full bg-[#3b4859] hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       ENCABEZADO SUPERIOR CORPORATIVO + STEPPER DE 3 PASOS
+  ====================================================================== -->
+  <header class="bg-white border-b border-slate-200 shadow-2xs">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-4">
+      <!-- Top Title Row -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1e3a8a] to-[#2563eb] text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-[#1e3a8a] tracking-tight leading-tight">
+              Auditoría de Persistencia
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">
+              Reinscripción y Seguimiento Académico
+            </p>
+          </div>
+        </div>
+
+        <button type="button" onclick="abrirModalConfig()"
+          class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+          <span>⚙ Configurar Drive / Email</span>
+          <span id="cfg-status-dot" class="w-2 h-2 rounded-full bg-amber-400" title="Pendiente de configurar URL de Drive"></span>
+        </button>
+      </div>
+
+      <!-- 3-Step Progress Stepper -->
+      <nav aria-label="Progreso de auditoría" class="mt-5">
+        <ol class="grid grid-cols-3 gap-2 sm:gap-4">
+          <li>
+            <button type="button" onclick="irAPaso(1)" id="stepper-btn-1"
+              class="w-full flex items-center justify-center sm:justify-start gap-2.5 px-3 py-2.5 rounded-xl border text-left transition">
+              <span id="stepper-num-1" class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0">1</span>
+              <span id="stepper-lbl-1" class="text-xs sm:text-sm font-semibold truncate">Datos</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="irAPaso(2)" id="stepper-btn-2"
+              class="w-full flex items-center justify-center sm:justify-start gap-2.5 px-3 py-2.5 rounded-xl border text-left transition">
+              <span id="stepper-num-2" class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0">2</span>
+              <span id="stepper-lbl-2" class="text-xs sm:text-sm font-semibold truncate">Evaluación</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="irAPaso(3)" id="stepper-btn-3"
+              class="w-full flex items-center justify-center sm:justify-start gap-2.5 px-3 py-2.5 rounded-xl border text-left transition">
+              <span id="stepper-num-3" class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0">3</span>
+              <span id="stepper-lbl-3" class="text-xs sm:text-sm font-semibold truncate">Devolución</span>
+            </button>
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       CONTENEDOR PRINCIPAL DE LAS 3 PANTALLAS
+  ====================================================================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 pb-16">
+
+    <!-- ===================================================================
+         PANTALLA 1: DATOS DE LA EVALUACIÓN Y ALUMNO
+    ==================================================================== -->
+    <section id="paso-1" class="space-y-6">
+      <!-- Tarjeta: Datos de la evaluación -->
+      <div class="bg-white rounded-2xl border border-[#e2e8f0] shadow-2xs p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 pb-4 mb-5 border-b border-slate-100">
+          <span class="w-2 h-6 rounded-full bg-[#2563eb]"></span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Datos de la evaluación</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          <!-- Asesora -->
+          <div>
+            <label for="input-asesora" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Asesora <span class="text-red-500">*</span>
+            </label>
+            <select id="input-asesora" onchange="limpiarErrorCampo(this)" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#2563eb] focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+              <option value="">-- Seleccionar --</option>
+            </select>
+          </div>
+
+          <!-- Fecha de evaluación -->
+          <div>
+            <label for="input-fecha" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Fecha de evaluación
+            </label>
+            <input type="date" id="input-fecha" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#2563eb] focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
+          </div>
+
+          <!-- Departamento -->
+          <div>
+            <label for="input-departamento" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Departamento
+            </label>
+            <select id="input-departamento" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#2563eb] focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+              <option value="">-- Seleccionar --</option>
+            </select>
+          </div>
+
+          <!-- Evaluador -->
+          <div>
+            <label for="input-evaluador" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Evaluador <span class="text-red-500">*</span>
+            </label>
+            <select id="input-evaluador" onchange="limpiarErrorCampo(this)" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#2563eb] focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+              <option value="">-- Seleccionar --</option>
+            </select>
+          </div>
+
+          <!-- Tipo de plantilla -->
+          <div>
+            <label for="input-plantilla" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Tipo de plantilla <span class="text-red-500">*</span>
+            </label>
+            <select id="input-plantilla" onchange="onCambiarPlantilla(this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-[#2563eb] focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+              <option value="">-- Seleccionar --</option>
+            </select>
+          </div>
+
+          <!-- Estado -->
+          <div>
+            <label for="input-estado" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Estado
+            </label>
+            <select id="input-estado" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#2563eb] focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+              <option value="">-- Seleccionar --</option>
+            </select>
+          </div>
+
+          <!-- CAU -->
+          <div class="md:col-span-2">
+            <label for="input-cau" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              CAU
+            </label>
+            <select id="input-cau" class="w-full md:w-1/2 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#2563eb] focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+              <option value="">-- Seleccionar --</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta: Datos del alumno -->
+      <div class="bg-white rounded-2xl border border-[#e2e8f0] shadow-2xs p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 pb-4 mb-5 border-b border-slate-100">
+          <span class="w-2 h-6 rounded-full bg-[#1e3a8a]"></span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Datos del alumno</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          <div>
+            <label for="input-alumno-nombre" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Nombre y apellido
+            </label>
+            <input type="text" id="input-alumno-nombre" placeholder="Nombre del alumno auditado"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#2563eb] focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
+          </div>
+          <div>
+            <label for="input-alumno-dni" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              DNI / Legajo
+            </label>
+            <input type="text" id="input-alumno-dni" placeholder="DNI o legajo"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#2563eb] focus:ring-2 focus:ring-blue-500/20 outline-none transition" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta: Adjuntos (Audio + Capturas) -->
+      <div class="bg-white rounded-2xl border border-[#e2e8f0] shadow-2xs p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 pb-4 mb-5 border-b border-slate-100">
+          <span class="w-2 h-6 rounded-full bg-indigo-500"></span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Evidencia y Adjuntos</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Adjuntar audio(s) de llamada -->
+          <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-4 flex flex-col justify-between">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                Adjuntar audio(s) de llamada
+              </label>
+              <p class="text-xs text-slate-500 mb-3">Podés seleccionar 1 o más audios (.mp3, .wav, .ogg, .m4a)</p>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <label for="input-audio" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-[#2563eb] hover:text-[#2563eb] text-xs font-semibold text-slate-700 shadow-2xs transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                  Elegir archivos
+                </label>
+                <span id="audio-status-text" class="text-xs text-slate-500 truncate max-w-[200px]">Sin archivos seleccionados</span>
+              </div>
+              <input type="file" id="input-audio" multiple accept="audio/*" class="hidden" onchange="manejarSeleccionAudio(event)" />
+            </div>
+
+            <div id="audio-list-box" class="hidden mt-3 pt-3 border-t border-slate-200 space-y-1.5 max-h-36 overflow-y-auto"></div>
+          </div>
+
+          <!-- Adjuntar capturas de la gestión -->
+          <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-4 flex flex-col justify-between">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                Adjuntar capturas de la gestión
+              </label>
+              <p class="text-xs text-slate-500 mb-3">Imágenes o PDFs múltiples (CRM, Dialektika, Omnileads)</p>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <label for="input-capturas" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-[#2563eb] hover:text-[#2563eb] text-xs font-semibold text-slate-700 shadow-2xs transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  Elegir archivos
+                </label>
+                <span id="capturas-status-text" class="text-xs text-slate-500">Sin archivos seleccionados</span>
+              </div>
+              <input type="file" id="input-capturas" multiple accept="image/*,.pdf" class="hidden" onchange="manejarSeleccionCapturas(event)" />
+            </div>
+
+            <div id="capturas-list-box" class="hidden mt-3 pt-3 border-t border-slate-200 space-y-1.5 max-h-36 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botón inferior derecho: Continuar -->
+      <div class="flex justify-end pt-2">
+        <button type="button" onclick="continuarAEvaluacion()"
+          class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#2563eb] hover:bg-[#1e3a8a] text-white text-sm font-bold shadow-md hover:shadow-lg transition">
+          <span>Continuar a Evaluación</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PANTALLA 2: EVALUACIÓN DETALLADA
+    ==================================================================== -->
+    <section id="paso-2" class="hidden space-y-6">
+      <!-- Barra superior sticky con anclas rápidas + progreso + puntaje en vivo -->
+      <div class="sticky top-2 z-30 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 shadow-md px-4 py-3">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <!-- Navegación rápida por anclas -->
+          <div id="sticky-anchors" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+            <!-- Generado dinámicamente -->
+          </div>
+
+          <!-- Progreso y Puntaje en Vivo -->
+          <div class="flex items-center justify-between lg:justify-end gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100 shrink-0">
+            <span id="live-items-counter" class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-lg">
+              0/0 ítems marcados
+            </span>
+            <div id="live-critical-alert" class="hidden items-center gap-1 bg-red-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg animate-pulse">
+              <span>⚠ CRÍTICO</span>
+            </div>
+            <div id="live-score-badge" class="flex items-center gap-1.5 px-3.5 py-1 rounded-xl bg-red-50 border border-red-200 text-red-700 font-extrabold text-lg sm:text-xl">
+              <span id="live-score-value">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta: Errores Críticos -->
+      <div id="sec-criticos" class="scroll-mt-24 bg-white rounded-2xl border border-[#e2e8f0] border-l-4 border-l-red-600 shadow-2xs p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 pb-4 mb-4 border-b border-slate-100">
+          <h2 class="text-base sm:text-lg font-bold text-red-700 flex items-center gap-2">
+            <svg class="w-5 h-5 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <span>Errores Críticos (Si alguno es "Sí", la nota final es 0%)</span>
+          </h2>
+        </div>
+
+        <div id="criticos-container" class="divide-y divide-slate-100">
+          <!-- Renderizado dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Título de Sección: Atributos evaluados -->
+      <div class="flex items-center justify-between pt-1">
+        <h2 id="titulo-atributos-plantilla" class="text-lg sm:text-xl font-extrabold text-[#1e3a8a]">
+          Atributos evaluados
+        </h2>
+        <span id="badge-objetivo-calidad" class="text-xs font-semibold text-slate-500 bg-white border border-slate-200 px-3 py-1 rounded-full">
+          Objetivo: 70%
+        </span>
+      </div>
+
+      <!-- Contenedor de los 4 Bloques Dinámicos -->
+      <div id="bloques-container" class="space-y-6">
+        <!-- Renderizado dinámicamente -->
+      </div>
+
+      <!-- Tarjeta: Gestión de Procesos, Herramientas y Control Operativo -->
+      <div id="sec-gestion" class="scroll-mt-24 bg-white rounded-2xl border border-[#e2e8f0] shadow-2xs p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 pb-4 mb-4 border-b border-slate-100">
+          <span class="w-2 h-6 rounded-full bg-[#2563eb]"></span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Gestión de Procesos, Herramientas y Control Operativo</h2>
+        </div>
+        <div id="gestion-container" class="divide-y divide-slate-100">
+          <!-- Renderizado dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Tarjeta: Contexto Operativo (Excepciones e Incidencias) -->
+      <div id="sec-contexto" class="scroll-mt-24 bg-white rounded-2xl border border-[#e2e8f0] shadow-2xs p-5 sm:p-6">
+        <div class="flex items-center gap-2.5 pb-4 mb-4 border-b border-slate-100">
+          <span class="w-2 h-6 rounded-full bg-indigo-500"></span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Contexto Operativo (Excepciones e Incidencias)</h2>
+        </div>
+        <div id="contexto-container" class="divide-y divide-slate-100">
+          <!-- Renderizado dinámicamente -->
+        </div>
+        <div class="mt-4 pt-4 border-t border-slate-100">
+          <label for="input-contexto-obs" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+            Observaciones de contexto
+          </label>
+          <textarea id="input-contexto-obs" rows="3"
+            placeholder="Detallar aquí observaciones de contexto: cortes de internet o ruido en el CAU que impidieron llamar, participación en OpenClass, Pre21, mesas de examen, licencias u otras situaciones particulares a destacar..."
+            class="w-full rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#2563eb] focus:ring-2 focus:ring-blue-500/20 outline-none transition"></textarea>
+        </div>
+      </div>
+
+      <!-- Tarjeta: Devolución Cualitativa y Plan de Acción -->
+      <div id="sec-devolucion-cualitativa" class="scroll-mt-24 bg-white rounded-2xl border border-[#e2e8f0] shadow-2xs p-5 sm:p-6 space-y-4">
+        <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+          <span class="w-2 h-6 rounded-full bg-emerald-600"></span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Devolución Cualitativa y Plan de Acción</h2>
+        </div>
+
+        <div>
+          <label for="input-fortalezas" class="block text-xs font-semibold uppercase tracking-wider text-emerald-700 mb-1.5">
+            💪 Fortalezas Identificadas
+          </label>
+          <textarea id="input-fortalezas" rows="3" placeholder="Aspectos positivos destacados en la gestión..."
+            class="w-full rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#2563eb] focus:ring-2 focus:ring-blue-500/20 outline-none transition"></textarea>
+        </div>
+
+        <div>
+          <label for="input-oportunidades" class="block text-xs font-semibold uppercase tracking-wider text-amber-700 mb-1.5">
+            🎯 Oportunidades de Mejora
+          </label>
+          <textarea id="input-oportunidades" rows="3" placeholder="Puntos específicos a trabajar..."
+            class="w-full rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#2563eb] focus:ring-2 focus:ring-blue-500/20 outline-none transition"></textarea>
+        </div>
+
+        <div>
+          <label for="input-plan-accion" class="block text-xs font-semibold uppercase tracking-wider text-[#1e3a8a] mb-1.5">
+            📌 Plan de Acción / Compromisos (Un compromiso por línea)
+          </label>
+          <textarea id="input-plan-accion" rows="3" placeholder="1. Consolidar mensajes en Dialektika&#10;2. Organizar el día revisando las métricas del CRM"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#2563eb] focus:ring-2 focus:ring-blue-500/20 outline-none transition"></textarea>
+        </div>
+      </div>
+
+      <!-- Botones inferiores de navegación -->
+      <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+        <button type="button" onclick="irAPaso(1)"
+          class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
+          <span aria-hidden="true">←</span>
+          <span>Volver</span>
+        </button>
+
+        <button type="button" onclick="generarDevolucion()"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#2563eb] hover:bg-[#1e3a8a] text-white text-sm font-bold shadow-md hover:shadow-lg transition">
+          <span>Generar Devolución</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PANTALLA 3: REPORTE DE CALIDAD / DEVOLUCIÓN FINAL
+    ==================================================================== -->
+    <section id="paso-3" class="hidden space-y-6">
+      <!-- Barra superior de acciones rápidas -->
+      <div class="bg-white rounded-2xl border border-[#e2e8f0] shadow-2xs p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Copiar devolución -->
+          <button type="button" id="btn-copiar-devolucion" onclick="copiarDevolucion()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-2xs transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+            <span id="btn-copiar-texto">Copiar devolución</span>
+          </button>
+
+          <!-- Enviar por Email -->
+          <button type="button" id="btn-enviar-email" onclick="enviarPorEmail()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[#1e3a8a] text-xs sm:text-sm font-semibold transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            <span>Enviar por Email</span>
+          </button>
+
+          <!-- Guardar en Google Drive -->
+          <button type="button" id="btn-guardar-drive" onclick="guardarEnGoogleDrive()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1e3a8a] text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            <span id="btn-drive-texto">Guardar en Google Drive</span>
+          </button>
+        </div>
+
+        <!-- Resultado de guardado en Drive -->
+        <div id="drive-result-banner" class="hidden w-full pt-3 mt-1 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+      </div>
+
+      <!-- =================================================================
+           TARJETA VISUAL: REPORTE DE CALIDAD · PERSISTENCIA
+      ================================================================== -->
+      <article id="reporte-visual-card" class="bg-white rounded-2xl border border-[#e2e8f0] shadow-sm overflow-hidden">
+        <!-- Cabecera Azul Marino -->
+        <div class="bg-gradient-to-r from-[#172554] via-[#1e3a8a] to-[#2563eb] text-white p-6 sm:p-7">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+            <!-- Izquierda: Etiqueta + Iniciales + Nombre Asesora -->
+            <div class="flex items-center gap-4">
+              <div id="rep-iniciales" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-xs flex items-center justify-center text-xl sm:text-2xl font-extrabold tracking-tight shrink-0">
+                --
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="text-[11px] font-bold uppercase tracking-widest text-blue-200">
+                    REPORTE DE CALIDAD · PERSISTENCIA
+                  </span>
+                  <span id="rep-plantilla-badge" class="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-semibold">
+                    Reinscripción
+                  </span>
+                </div>
+                <h2 id="rep-asesora-nombre" class="text-xl sm:text-2xl font-extrabold tracking-tight">
+                  ASESORA NO SELECCIONADA
+                </h2>
+                <div class="flex flex-wrap items-center gap-2 mt-2 text-xs font-semibold">
+                  <span id="rep-badge-depto" class="px-2.5 py-0.5 rounded-md bg-blue-950/60 border border-blue-400/30 text-blue-100">
+                    Depto: -
+                  </span>
+                  <span id="rep-badge-cau" class="px-2.5 py-0.5 rounded-md bg-blue-950/60 border border-blue-400/30 text-blue-100">
+                    CAU: -
+                  </span>
+                  <span id="rep-badge-estado" class="px-2.5 py-0.5 rounded-md bg-blue-950/60 border border-blue-400/30 text-blue-100">
+                    Estado: -
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Derecha: Fecha, Auditado por, Alumno -->
+            <div class="bg-white/10 border border-white/15 rounded-xl px-4 py-3 text-xs space-y-1.5 md:text-right shrink-0">
+              <div class="font-bold text-sm text-white" id="rep-fecha">--/--/----</div>
+              <div class="text-blue-100">Auditado por <strong id="rep-evaluador" class="text-white">-</strong></div>
+              <div class="text-blue-100">Alumno: <strong id="rep-alumno" class="text-white">-</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cuerpo del Reporte -->
+        <div class="p-6 sm:p-7 space-y-7">
+          <!-- 1. MÉTRICAS DE DESEMPEÑO -->
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">
+              MÉTRICAS DE DESEMPEÑO
+            </h3>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div class="flex items-center gap-5">
+                <div>
+                  <div id="rep-puntaje-grande" class="text-4xl sm:text-5xl font-black tracking-tight text-red-600">
+                    0%
+                  </div>
+                  <div class="text-xs font-semibold text-slate-500 mt-0.5">Puntaje</div>
+                </div>
+                <div class="h-12 w-px bg-slate-200"></div>
+                <div>
+                  <div id="rep-objetivo-valor" class="text-xl sm:text-2xl font-bold text-slate-700">
+                    70%
+                  </div>
+                  <div class="text-xs font-semibold text-slate-500 mt-0.5">Objetivo de Calidad</div>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:items-end gap-2">
+                <span id="rep-estado-cumplimiento" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-bold bg-red-100 text-red-700 border border-red-200">
+                  No cumple
+                </span>
+                <span id="rep-resumen-items" class="text-xs text-slate-500">
+                  0/0 ítems evaluados
+                </span>
+              </div>
+            </div>
+
+            <!-- Alerta de Error Crítico si aplica -->
+            <div id="rep-alerta-critico" class="hidden mt-3 rounded-xl bg-red-50 border border-red-200 p-4 text-xs sm:text-sm text-red-800">
+              <!-- Detalle dinámico del error crítico -->
+            </div>
+          </div>
+
+          <!-- 2. CRITERIOS EVALUADOS -->
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">
+              CRITERIOS EVALUADOS
+            </h3>
+            <div id="rep-criterios-bloques" class="space-y-4">
+              <!-- Renderizado dinámicamente -->
+            </div>
+          </div>
+
+          <!-- 3. GESTIÓN DE PROCESOS, HERRAMIENTAS Y CONTROL OPERATIVO -->
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">
+              GESTIÓN DE PROCESOS, HERRAMIENTAS Y CONTROL OPERATIVO
+            </h3>
+            <div id="rep-gestion-lista" class="rounded-xl border border-slate-200 divide-y divide-slate-100">
+              <!-- Renderizado dinámicamente -->
+            </div>
+          </div>
+
+          <!-- 4. CONTEXTO OPERATIVO -->
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">
+              CONTEXTO OPERATIVO
+            </h3>
+            <div id="rep-contexto-lista" class="rounded-xl border border-slate-200 divide-y divide-slate-100">
+              <!-- Renderizado dinámicamente -->
+            </div>
+          </div>
+
+          <!-- 5. DEVOLUCIÓN CUALITATIVA Y PLAN DE ACCIÓN -->
+          <div id="rep-cualitativa-section">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">
+              DEVOLUCIÓN CUALITATIVA Y PLAN DE ACCIÓN
+            </h3>
+            <div id="rep-cualitativa-contenido" class="flex flex-col gap-3.5">
+              <!-- Renderizado dinámicamente -->
+            </div>
+          </div>
+
+          <!-- 6. ADJUNTOS -->
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">
+              ADJUNTOS
+            </h3>
+            <div id="rep-adjuntos-box" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 flex flex-wrap items-center gap-4 text-xs text-slate-700">
+              <!-- Renderizado dinámicamente -->
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Botones inferiores de Paso 3 -->
+      <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+        <button type="button" onclick="irAPaso(2)"
+          class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
+          <span aria-hidden="true">←</span>
+          <span>Editar Evaluación</span>
+        </button>
+
+        <button type="button" onclick="abrirModalReset()"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#1e3a8a] hover:bg-[#2563eb] text-white text-sm font-bold shadow-md transition">
+          <span>+ Nueva Evaluación</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       LÓGICA DE LA APLICACIÓN + CONFIG CENTRALIZADO
+  ====================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * CONFIGURACIÓN CENTRALIZADA (CONFIG)
+     * -------------------------------------------------------------------------
+     * Para agregar una asesora, cambiar un evaluador, modificar un ítem o sumar
+     * una nueva plantilla en el futuro, solo tenés que editar este objeto.
+     * =========================================================================
+     */
+    const CONFIG = {
+      objetivoCalidad: 70,
+
+      // Valores por defecto para Google Drive / Email (también editables desde el botón ⚙)
+      integracion: {
+        googleScriptUrl: "",
+        emailDestinoPorDefecto: "",
+        driveFolderId: "1oelDy5AJaXPHQm5YciCMJ7wOL6Jf2CDW"
+      },
+
+      // Correos individuales de cada asesora para el botón "Enviar por Email"
+      emailsAsesoras: {
+        "CECILIA KAUFFMAN": "cautp.cenedudes@gmail.com",
+        "GIULIANA GIULIANI": "giuligiuliani2002@gmail.com",
+        "AGUSTINA MERA": "causanmartin1887@gmail.com",
+        "MAGALI CASAS": "infocenedudescls@gmail.com",
+        "LOURDES PEREYRA": "infocenedudesmunro@gmail.com",
+        "MILAGROS PERALTA": "navimi2003@gmail.com",
+        "NICOLE RIOS": "riosdominiquenicole@gmail.com",
+        "MAITENA HEREDIA": "infotorcuato@gmail.com",
+        "BRISA VARGAS": "bvargassiglo21@gmail.com",
+        "ROMINA MONTENEGRO": "rominamontenegroues21@gmail.com",
+        "MARIA LIÑARES": "marialinaressiglo@gmail.com",
+        "CANDELA URBANO": "siglo21candelau@gmail.com",
+        "AGUSTINA OLIVIERI": "infobanfieldcenedudes2@gmail.com",
+        "MARIANELA RAC": "infolomascenedudes@gmail.com",
+        "CANDELA NUÑEZ": "siglo21candelanunez@gmail.com"
+      },
+
+      // Listas desplegables de la Pantalla 1 (Datos)
+      listas: {
+        asesoras: [
+          "AGUSTINA MERA",
+          "AGUSTINA OLIVIERI",
+          "BRISA VARGAS",
+          "CANDELA NUÑEZ",
+          "CANDELA URBANO",
+          "CECILIA KAUFFMAN",
+          "GIULIANA GIULIANI",
+          "LOURDES PEREYRA",
+          "MAGALI CASAS",
+          "MAITENA HEREDIA",
+          "MARIA LIÑARES",
+          "MARIANELA RAC",
+          "MILAGROS PERALTA",
+          "NICOLE RIOS",
+          "ROMINA MONTENEGRO"
+        ],
+        departamentos: ["SIGLO", "TECLAB"],
+        evaluadores: [
+          "PAULA RUEDA",
+          "GIULIANA GIULIANI",
+          "CAMILA MEDINA",
+          "LOURDES ARIAS",
+          "ROMINA MORALES"
+        ],
+        estados: ["GRAL", "PC", "NI", "RECUPERO"],
+        caus: [
+          "SMI02",
+          "DTC01",
+          "CLS01",
+          "SMT04",
+          "HLM01",
+          "MUN02",
+          "BFD02",
+          "TMP02",
+          "LDZ02"
+        ]
+      },
+
+      // Plantillas de auditoría (Podés duplicar una para agregar nuevas)
+      plantillas: {
+        "REINSCRIPCIÓN": {
+          nombreCorto: "Reinscripción",
+          tituloAtributos: "Atributos evaluados Reinscripción",
+          criticos: [
+            {
+              id: "crit_ri_1",
+              titulo: "Falta de Respeto/Trato inadecuado",
+              descripcion: "Trato inadecuado, insultos o agresión verbal al alumno."
+            },
+            {
+              id: "crit_ri_2",
+              titulo: "RI Fraudulenta/Información Falsa",
+              descripcion: "Prometer condiciones inexistentes o engañar deliberadamente."
+            }
+          ],
+          bloques: [
+            {
+              id: "ri_b1",
+              anclaCorta: "1 Uso de plataformas",
+              titulo: "1. Uso de plataformas (CRM, Omnileads y Dialektika)",
+              peso: 25,
+              items: [
+                {
+                  id: "ri_1_1",
+                  titulo: "Dialektika: Mensaje consolidado",
+                  pesoTexto: "3,57%",
+                  peso: 3.57,
+                  descripcion: "Saludo, estado de cursada y desarrollo de la consulta en un único bloque. No gasta msjs extras."
+                },
+                {
+                  id: "ri_1_2",
+                  titulo: "Dialektika y Omnileads: Autonomía y Pre-chequeo",
+                  pesoTexto: "3,57%",
+                  peso: 3.57,
+                  descripcion: "Revisa sistemas internos y legajo; no solicita datos que ya posee (DNI/materia)."
+                },
+                {
+                  id: "ri_1_3",
+                  titulo: "Omnileads: Volumen de llamados",
+                  pesoTexto: "3,57%",
+                  peso: 3.57,
+                  descripcion: "Cantidad de llamados acorde a objetivos (teniendo en cuenta excepciones de imposibilidad y casos particulares). 25 llamados diarios."
+                },
+                {
+                  id: "ri_1_4",
+                  titulo: "CRM: Tipificación correcta",
+                  pesoTexto: "3,57%",
+                  peso: 3.57,
+                  descripcion: "Estado y subestado correctos. Coinciden con el comentario."
+                },
+                {
+                  id: "ri_1_5",
+                  titulo: "CRM: Recomendación de materias",
+                  pesoTexto: "3,57%",
+                  peso: 3.57,
+                  descripcion: "Recomendación de materias correctamente asentada en el CRM."
+                },
+                {
+                  id: "ri_1_6",
+                  titulo: "CRM: Interacciones",
+                  pesoTexto: "3,57%",
+                  peso: 3.57,
+                  descripcion: "Deja detallado lo que se habló con el alumno, si hubo intentos de contacto y la respuesta o no respuesta que se obtuvo."
+                },
+                {
+                  id: "ri_1_7",
+                  titulo: "CRM: Próximo contacto",
+                  pesoTexto: "3,57%",
+                  peso: 3.57,
+                  descripcion: "Hace uso de fecha de próximo contacto y la cumple."
+                }
+              ]
+            },
+            {
+              id: "ri_b2",
+              anclaCorta: "2 Indagación y Empatía",
+              titulo: "2. Indagación y Empatía Comercial",
+              peso: 20,
+              items: [
+                {
+                  id: "ri_2_1",
+                  titulo: "Consultar cómo quiere cursar",
+                  pesoTexto: "4%",
+                  peso: 4,
+                  descripcion: "Indaga disponibilidad y preferencia de cursada antes de bajar directo de 6 a 3 materias."
+                },
+                {
+                  id: "ri_2_2",
+                  titulo: "Validar emociones y dificultades",
+                  pesoTexto: "4%",
+                  peso: 4,
+                  descripcion: "Escucha activa y empatía ante dificultades económicas o trabas del alumno."
+                },
+                {
+                  id: "ri_2_3",
+                  titulo: "Información de inicio de RI",
+                  pesoTexto: "4%",
+                  peso: 4,
+                  descripcion: "Asegura que el alumno reciba la info con los mayores beneficios de reinscripción."
+                },
+                {
+                  id: "ri_2_4",
+                  titulo: "Indagación de medios de pago",
+                  pesoTexto: "4%",
+                  peso: 4,
+                  descripcion: "Consulta sobre la tarjeta o banco que utiliza habitualmente el alumno."
+                },
+                {
+                  id: "ri_2_5",
+                  titulo: "Indagación sobre otros descuentos (empresa amiga, monotributo, etc.)",
+                  pesoTexto: "4%",
+                  peso: 4,
+                  descripcion: "Pregunta sobre posibles descuentos corporativos o convenios para aplicar."
+                }
+              ]
+            },
+            {
+              id: "ri_b3",
+              anclaCorta: "3 Bajada de Oferta",
+              titulo: "3. Bajada de Oferta y Aranceles",
+              peso: 25,
+              items: [
+                {
+                  id: "ri_3_1",
+                  titulo: "Encuadre financiero sin asustar",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Explica precio, paquete que abona, opciones de pago (mat+tka/tkdif) y diferencias con período anterior sin alarmar."
+                },
+                {
+                  id: "ri_3_2",
+                  titulo: "Recomendación de materias",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Explica con claridad las materias sugeridas y el porqué de la recomendación."
+                },
+                {
+                  id: "ri_3_3",
+                  titulo: "Explicación de cuotas y descuentos",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Detalla claridad sobre descuentos comerciales, adicionales y cuotas."
+                },
+                {
+                  id: "ri_3_4",
+                  titulo: "Ofrecimiento de pago semestral/bimestral/matrícula",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Ofrece alternativas de pago y combinaciones de medios de pago."
+                }
+              ]
+            },
+            {
+              id: "ri_b4",
+              anclaCorta: "4 Objeción y Cierre",
+              titulo: "4. Objeción, Cierre y Recontacto",
+              peso: 30,
+              items: [
+                {
+                  id: "ri_4_1",
+                  titulo: "Rebate de objeciones: Precio/Valor",
+                  pesoTexto: "3,75%",
+                  peso: 3.75,
+                  descripcion: "Explica precio y hace hincapié en que el descuento actual es muy alto y conviene aprovecharlo ahora."
+                },
+                {
+                  id: "ri_4_2",
+                  titulo: "Rebate de objeciones: Argumento de ahorro y comparación",
+                  pesoTexto: "3,75%",
+                  peso: 3.75,
+                  descripcion: "Explica por qué es beneficioso abonar ahora, comparando con lo abonado anteriormente y cuál es el ahorro con los descuentos aplicados."
+                },
+                {
+                  id: "ri_4_3",
+                  titulo: "Rebate de objeciones: Ofrece otros medios de pago",
+                  pesoTexto: "3,75%",
+                  peso: 3.75,
+                  descripcion: "Brinda alternativas de pago viables cuando el alumno no dispone de tarjeta."
+                },
+                {
+                  id: "ri_4_4",
+                  titulo: "Rebate de objeciones: Ofrece arancel A",
+                  pesoTexto: "3,75%",
+                  peso: 3.75,
+                  descripcion: "Ofrece alternativas de cursada/arancel A cuando no puede abonar el paquete completo."
+                },
+                {
+                  id: "ri_4_5",
+                  titulo: "Pacta recontacto clave",
+                  pesoTexto: "5%",
+                  peso: 5,
+                  descripcion: "Agenda fecha y hora específica de seguimiento, especialmente para fechas críticas como cierre de tarjeta o finalización de cuotas."
+                },
+                {
+                  id: "ri_4_6",
+                  titulo: "No deja que el alumno maneje la llamada",
+                  pesoTexto: "5%",
+                  peso: 5,
+                  descripcion: "Mantiene la calma y ofrece opciones con seguridad aunque el alumno sea seco o difícil. Siempre lleva el control."
+                },
+                {
+                  id: "ri_4_7",
+                  titulo: "Cierre",
+                  pesoTexto: "5%",
+                  peso: 5,
+                  descripcion: "Intenta que el alumno abone lo antes posible para evitar dilatar el pago. Pregunta si quiere abonar hoy y envía el link de pago si es necesario."
+                }
+              ]
+            }
+          ],
+          gestion: [
+            {
+              id: "ri_g1",
+              pregunta: "¿Se cerró la RI en la gestión?",
+              descripcion: "Logró concretar la reinscripción (pago/matrícula) durante el contacto auditado.",
+              opciones: ["Sí", "No", "N/A"]
+            },
+            {
+              id: "ri_g2",
+              pregunta: "¿Logró combinar RI con Académicos?",
+              descripcion: "Aprovechó el llamado de RI para realizar seguimiento académico (TPs, parciales, regularidad) y viceversa.",
+              opciones: ["Sí", "No", "N/A"]
+            },
+            {
+              id: "ri_g3",
+              pregunta: "¿Utiliza correctamente las métricas y apartados del CRM (Retención y Persistencia)?",
+              descripcion: "Analiza Mi Reinscripción, Proyección (General/1ra Cohorte), Objetivo Mes a Mes, CMA, Proyección Académica, Pendientes de entrega/rendir y Alumnos en libre por nota para priorizar y organizar su día.",
+              opciones: ["Sí", "No", "N/A"]
+            },
+            {
+              id: "ri_g4",
+              pregunta: "¿Utiliza correctamente las herramientas propias de Siglo 21 (BC y La Nube)?",
+              descripcion: "Consulta y aplica Base de Conocimiento (BC) y La Nube para validar normativas, aranceles, procesos y comunicados vigentes.",
+              opciones: ["Sí", "No", "N/A"]
+            },
+            {
+              id: "ri_g5",
+              pregunta: "¿Cumple con las tareas diarias y campañas en tiempo y forma?",
+              descripcion: "Gestiona en plazo las campañas asignadas en HubSpot y respeta los bloques horarios establecidos para RI y Seguimiento Académico.",
+              opciones: ["Sí", "No", "N/A"]
+            }
+          ],
+          contexto: [
+            {
+              id: "ri_c1",
+              pregunta: "¿Tuvo imposibilidad de llamar por temas del CAU (internet/ruido)?",
+              opciones: ["Sí", "No"]
+            },
+            {
+              id: "ri_c2",
+              pregunta: "¿Tuvo asignaciones especiales que ocupan tiempo de asesoramiento (OpenClass/Pre21/Exámenes)?",
+              opciones: ["Sí", "No"]
+            }
+          ]
+        },
+
+        "SEGUIMIENTO ACADÉMICO": {
+          nombreCorto: "Seguimiento Académico",
+          tituloAtributos: "Atributos evaluados - Seguimiento académico",
+          criticos: [
+            {
+              id: "crit_sa_1",
+              titulo: "Falta de Respeto/Trato inadecuado",
+              descripcion: "Trato inadecuado, insultos o agresión verbal al alumno."
+            },
+            {
+              id: "crit_sa_2",
+              titulo: "Información Académica Falsa/Negligencia Grave",
+              descripcion: "Brindar fechas, correlatividades o condiciones de aprobación erróneas que perjudiquen la cursada."
+            }
+          ],
+          bloques: [
+            {
+              id: "sa_b1",
+              anclaCorta: "1 Uso de plataformas",
+              titulo: "1. Uso de plataformas (CRM, Omnileads y Dialektika)",
+              peso: 20,
+              items: [
+                {
+                  id: "sa_1_1",
+                  titulo: "Dialektika: Mensaje consolidado",
+                  pesoTexto: "3%",
+                  peso: 3,
+                  descripcion: "Saludo, estado de cursada y desarrollo de la consulta en un único bloque. No gasta msjs extras."
+                },
+                {
+                  id: "sa_1_2",
+                  titulo: "Dialektika y Omnileads: Autonomía y Pre-chequeo",
+                  pesoTexto: "3%",
+                  peso: 3,
+                  descripcion: "Revisa portal del alumno, CRM y legajo antes de contactar; no solicita datos que ya posee (DNI, materia o condición)."
+                },
+                {
+                  id: "sa_1_3",
+                  titulo: "Omnileads: Frecuencia y prioridad de llamados",
+                  pesoTexto: "5%",
+                  peso: 5,
+                  descripcion: "Mantiene frecuencia de llamados acorde a objetivos, dando prioridad a NI, PC y alumnos críticos."
+                },
+                {
+                  id: "sa_1_4",
+                  titulo: "CRM: Recomendación de materias",
+                  pesoTexto: "3%",
+                  peso: 3,
+                  descripcion: "Sugerencia académica y correlatividades correctamente asentadas en CRM."
+                },
+                {
+                  id: "sa_1_5",
+                  titulo: "CRM: Interacciones y seguimiento",
+                  pesoTexto: "3%",
+                  peso: 3,
+                  descripcion: "Deja detallado en comentarios lo hablado con el alumno, intentos de contacto, respuesta y no respuesta, estado de TPs/parciales."
+                },
+                {
+                  id: "sa_1_6",
+                  titulo: "CRM: Próximo contacto",
+                  pesoTexto: "3%",
+                  peso: 3,
+                  descripcion: "Hace uso de fecha de próximo contacto en agenda para seguimiento académico y la cumple."
+                }
+              ]
+            },
+            {
+              id: "sa_b2",
+              anclaCorta: "2 Indagación y Empatía",
+              titulo: "2. Indagación y Empatía Académica",
+              peso: 25,
+              items: [
+                {
+                  id: "sa_2_1",
+                  titulo: "Indaga situación y tiempos de cursada",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Consulta disponibilidad horaria, ritmo de estudio y preferencias antes de recomendar carga de materias o estrategias."
+                },
+                {
+                  id: "sa_2_2",
+                  titulo: "Valida emociones y dificultades académicas",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Escucha activa, contención y empatía ante frustraciones, nervios de examen, desaprobados o falta de tiempo."
+                },
+                {
+                  id: "sa_2_3",
+                  titulo: "Detección temprana de riesgos de abandono",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Identifica alertas (materias libres por nota, TPs vencidos, baja actividad en campus) para intervenir a tiempo."
+                },
+                {
+                  id: "sa_2_4",
+                  titulo: "Indagación integral de cursada (Checklist NI/Avance)",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "En alumnos nuevos (NI/PC) o en curso, verifica ingreso al portal, materiales y comprensión de modalidad (ED/Home)."
+                }
+              ]
+            },
+            {
+              id: "sa_b3",
+              anclaCorta: "3 Vencimientos y Parciales",
+              titulo: "3. Acompañamiento en Vencimientos, Parciales y Simuladores",
+              peso: 25,
+              items: [
+                {
+                  id: "sa_3_1",
+                  titulo: "Recordatorios oportunos de vencimientos de TPs",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Anticipa y recuerda con tiempo las fechas límite de entrega de Trabajos Prácticos (TP 1 a TP 4), evitando demoras en la entrega."
+                },
+                {
+                  id: "sa_3_2",
+                  titulo: "Acompañamiento e inscripción a parciales",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Informa plazos, recuerda la inscripción a Parcial 1 y Parcial 2 en fecha y verifica que tenga turno/fecha asignada."
+                },
+                {
+                  id: "sa_3_3",
+                  titulo: "Insistencia activa con simuladores",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Promueve el uso de simuladores previos al examen para asegurar la aprobación."
+                },
+                {
+                  id: "sa_3_4",
+                  titulo: "Seguimiento para regularidad, promoción y rehacer trabajos prácticos",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Explica con claridad las condiciones para promocionar o regularizar la materia e insiste en rehacer TP MEC o instancias pendientes."
+                }
+              ]
+            },
+            {
+              id: "sa_b4",
+              anclaCorta: "4 Liderazgo y Cierre",
+              titulo: "4. Liderazgo de Gestión, Cierre y Recontacto Académico",
+              peso: 30,
+              items: [
+                {
+                  id: "sa_4_1",
+                  titulo: "Rebate de objeciones y motivación para continuar",
+                  pesoTexto: "6%",
+                  peso: 6,
+                  descripcion: "Supera excusas de falta de tiempo o desánimo, reforzando el valor de avanzar y no perder la regularidad de cursada."
+                },
+                {
+                  id: "sa_4_2",
+                  titulo: "Brinda herramientas de la universidad",
+                  pesoTexto: "6%",
+                  peso: 6,
+                  descripcion: "Ofrece talleres, gabinete de bienestar, encuentros con directores de carrera y tutores virtuales para que el alumno avance o se reincorpore a la cursada, según su situación particular."
+                },
+                {
+                  id: "sa_4_3",
+                  titulo: "Guia al alumno cuando está equivocado con su cursada",
+                  pesoTexto: "6%",
+                  peso: 6,
+                  descripcion: "Acompañarlo paso a paso para que entienda dónde está la confusión (en el portal o reglamento) con buena predisposición, aunque el alumno esté enojado. No darle la razón solo para evitar conflictos."
+                },
+                {
+                  id: "sa_4_4",
+                  titulo: "Pacta recontacto académico clave",
+                  pesoTexto: "6%",
+                  peso: 6,
+                  descripcion: "Agenda día y hora específica de seguimiento (post-entrega de TP, post-parcial o cierre de módulo) sin esperar que vuelva solo."
+                },
+                {
+                  id: "sa_4_5",
+                  titulo: "Cierre con acción concreta en portal",
+                  pesoTexto: "6%",
+                  peso: 6,
+                  descripcion: "Finaliza la gestión verificando que el alumno sepa exactamente qué paso realizar hoy en campus (hacer o rehacer TP, inscripción a parcial o simulador)."
+                }
+              ]
+            }
+          ],
+          gestion: [
+            {
+              id: "sa_g1",
+              pregunta: "¿Se resolvió o encauzó la gestión académica del alumno?",
+              descripcion: "Logró que el alumno regularice su situación, confirme inscripción a parcial, entregue TP o despeje su consulta en el contacto.",
+              opciones: ["Sí", "No", "N/A"]
+            },
+            {
+              id: "sa_g2",
+              pregunta: "¿Logró combinar Seguimiento Académico con RI?",
+              descripcion: "Aprovechó el llamado o chat académico para indagar estado de reinscripción/pagos y viceversa.",
+              opciones: ["Sí", "No", "N/A"]
+            },
+            {
+              id: "sa_g3",
+              pregunta: "¿Utiliza correctamente las métricas y apartados del CRM (Retención y Persistencia)?",
+              descripcion: "Analiza CMA (materias aprobadas por alumno), Proyección Académica (promoción/regularidad/libre por nota), Pendientes de entrega/rendir (TP 1-4 sin hacer, parciales sin fecha o no rendidos) y Alumnos en libre por nota para organizar su día.",
+              opciones: ["Sí", "No", "N/A"]
+            },
+            {
+              id: "sa_g4",
+              pregunta: "¿Utiliza correctamente las herramientas propias de Siglo 21 (BC y La Nube)?",
+              descripcion: "Consulta y aplica Base de Conocimiento (BC) y La Nube para validar reglamentos académicos, calendario de exámenes, correlatividades y procesos vigentes.",
+              opciones: ["Sí", "No", "N/A"]
+            },
+            {
+              id: "sa_g5",
+              pregunta: "¿Cumple con las tareas diarias y campañas en tiempo y forma?",
+              descripcion: "Envía en plazo los recordatorios semanales de vencimientos de TPs e inscripciones a parciales, gestiona campañas de HubSpot y respeta los horarios asignados para Académicos y RI.",
+              opciones: ["Sí", "No", "N/A"]
+            }
+          ],
+          contexto: [
+            {
+              id: "sa_c1",
+              pregunta: "¿Tuvo imposibilidad de llamar por temas del CAU (internet/ruido)?",
+              opciones: ["Sí", "No"]
+            },
+            {
+              id: "sa_c2",
+              pregunta: "¿Tuvo asignaciones especiales que ocupan tiempo de asesoramiento (OpenClass/Pre21/Exámenes presenciales)?",
+              opciones: ["Sí", "No"]
+            }
+          ]
+        }
+      }
+    };
+
+    const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    var action = payload.action || 'save_drive';
+
+    // 1. Obtener carpeta raíz de Google Drive (usa tu carpeta configurada por defecto)
+    var defaultFolderId = '1oelDy5AJaXPHQm5YciCMJ7wOL6Jf2CDW';
+    var targetFolderId = (payload.folderId && payload.folderId.trim() !== '') ? payload.folderId.trim() : defaultFolderId;
+    var rootFolder = targetFolderId ? DriveApp.getFolderById(targetFolderId) : DriveApp.getRootFolder();
+
+    var folderUrl = '';
+    var sheetUrl = '';
+    var folderName = (payload.fecha || 'SinFecha') + ' - ' + (payload.asesora || 'Asesora') + ' - ' + (payload.alumno || 'Alumno');
+
+    // 2. Guardar Reporte + Audios + Capturas + Actualizar Planilla de Promedios en Drive
+    if (action === 'save_drive' || action === 'both') {
+      var auditFolder = rootFolder.createFolder(folderName);
+      folderUrl = auditFolder.getUrl();
+
+      // Guardar reporte en texto plano
+      auditFolder.createFile('Reporte_Auditoria.txt', payload.reporteTexto, MimeType.PLAIN_TEXT);
+
+      // Guardar audios si existen (soporta múltiples audios y retrocompatibilidad con 1 audio)
+      if (payload.audios && payload.audios.length > 0) {
+        payload.audios.forEach(function(aud) {
+          var audioBytes = Utilities.base64Decode(aud.base64);
+          var audioBlob = Utilities.newBlob(audioBytes, aud.mimeType || 'audio/mpeg', aud.name);
+          auditFolder.createFile(audioBlob);
+        });
+      } else if (payload.audio && payload.audio.base64) {
+        var audioBytes = Utilities.base64Decode(payload.audio.base64);
+        var audioBlob = Utilities.newBlob(audioBytes, payload.audio.mimeType || 'audio/mpeg', payload.audio.name);
+        auditFolder.createFile(audioBlob);
+      }
+
+      // Guardar capturas si existen
+      if (payload.capturas && payload.capturas.length > 0) {
+        payload.capturas.forEach(function(cap) {
+          var capBytes = Utilities.base64Decode(cap.base64);
+          var capBlob = Utilities.newBlob(capBytes, cap.mimeType || 'image/png', cap.name);
+          auditFolder.createFile(capBlob);
+        });
+      }
+
+      // 3. Registrar auditoría y calcular promedio automático en Google Sheets
+      sheetUrl = registrarEnPlanillaPromedios(rootFolder, payload);
+    }
+
+    // 4. Enviar por Email si se solicitó directamente al servidor
+    if ((action === 'send_email' || action === 'both') && payload.emailTo) {
+      var subject = 'Auditoría de Persistencia (' + payload.plantilla + ') - ' + payload.asesora + ' [' + payload.puntajeFinal + '%]';
+      MailApp.sendEmail({
+        to: payload.emailTo,
+        subject: subject,
+        body: payload.reporteTexto
+      });
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'ok',
+      folderUrl: folderUrl,
+      folderName: folderName,
+      sheetUrl: sheetUrl
+    })).setMimeType(ContentService.MimeType.JSON);
+
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'error',
+      message: err.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function registrarEnPlanillaPromedios(rootFolder, payload) {
+  var sheetTitle = 'Resumen Auditorías - Persistencia';
+  var files = rootFolder.getFilesByName(sheetTitle);
+  var ss;
+
+  if (files.hasNext()) {
+    ss = SpreadsheetApp.open(files.next());
+  } else {
+    ss = SpreadsheetApp.create(sheetTitle);
+    var file = DriveApp.getFileById(ss.getId());
+    file.moveTo(rootFolder);
+
+    // Configurar pestaña principal: Registro General
+    var sheetReg = ss.getSheets()[0];
+    sheetReg.setName('Registro General');
+    var headers = ['ASESORA', 'CAU', 'TIPO', 'ESTADO', 'AUDITORIA', 'ALUMNO', 'LEGAJO', 'NOTA', 'PROMEDIO'];
+    sheetReg.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheetReg.getRange(1, 1, 1, 8).setFontWeight('bold').setBackground('#e2e8f0').setHorizontalAlignment('center');
+    sheetReg.getRange(1, 9).setFontWeight('bold').setBackground('#ffff00').setHorizontalAlignment('center');
+    sheetReg.setFrozenRows(1);
+
+    // Configurar segunda pestaña: Resumen por Asesora
+    var sheetRes = ss.insertSheet('Resumen por Asesora');
+    var headersRes = ['ASESORA', 'CANT. AUDITORÍAS', 'PROMEDIO GENERAL'];
+    sheetRes.getRange(1, 1, 1, headersRes.length).setValues([headersRes]);
+    sheetRes.getRange(1, 1, 1, headersRes.length).setFontWeight('bold').setBackground('#1e3a8a').setFontColor('#ffffff').setHorizontalAlignment('center');
+    sheetRes.setFrozenRows(1);
+  }
+
+  var sheetReg = ss.getSheetByName('Registro General') || ss.getSheets()[0];
+  var nextRow = sheetReg.getLastRow() + 1;
+  var notaDecimal = (Number(payload.puntajeFinal) || 0) / 100;
+
+  var fila = [
+    payload.asesora || '',
+    payload.cau || '',
+    payload.tipoCorto || '',
+    payload.estado || '',
+    payload.fechaLatam || payload.fecha || '',
+    payload.alumnoNombre || '',
+    payload.alumnoDni || '',
+    notaDecimal,
+    ''
+  ];
+
+  sheetReg.getRange(nextRow, 1, 1, fila.length).setValues([fila]);
+  sheetReg.getRange(nextRow, 1, 1, 8).setHorizontalAlignment('center');
+  sheetReg.getRange(nextRow, 8).setNumberFormat('0%');
+
+  // Fórmula dinámica que calcula el promedio histórico de esa asesora
+  var celdaPromedio = sheetReg.getRange(nextRow, 9);
+  celdaPromedio.setFormula('=AVERAGEIF($A$2:$A, A' + nextRow + ', $H$2:$H)');
+  celdaPromedio.setNumberFormat('0%');
+  celdaPromedio.setFontWeight('bold');
+  celdaPromedio.setBackground('#ffff00');
+  celdaPromedio.setHorizontalAlignment('center');
+
+  // Actualizar tabla consolidada en "Resumen por Asesora"
+  var sheetRes = ss.getSheetByName('Resumen por Asesora');
+  if (sheetRes && payload.asesora) {
+    var lastResRow = sheetRes.getLastRow();
+    var asesoraExiste = false;
+    if (lastResRow >= 2) {
+      var nombres = sheetRes.getRange(2, 1, lastResRow - 1, 1).getValues();
+      for (var i = 0; i < nombres.length; i++) {
+        if (String(nombres[i][0]).trim() === String(payload.asesora).trim()) {
+          asesoraExiste = true;
+          break;
+        }
+      }
+    }
+    if (!asesoraExiste) {
+      var newResRow = lastResRow + 1;
+      sheetRes.getRange(newResRow, 1).setValue(payload.asesora);
+      sheetRes.getRange(newResRow, 2).setFormula('=COUNTIF(\\'Registro General\\'!$A$2:$A, A' + newResRow + ')').setHorizontalAlignment('center');
+      var promCell = sheetRes.getRange(newResRow, 3);
+      promCell.setFormula('=IFERROR(AVERAGEIF(\\'Registro General\\'!$A$2:$A, A' + newResRow + ', \\'Registro General\\'!$H$2:$H), 0)');
+      promCell.setNumberFormat('0%').setFontWeight('bold').setBackground('#fef08a').setHorizontalAlignment('center');
+    }
+  }
+
+  return ss.getUrl();
+}`;
+
+    /**
+     * =========================================================================
+     * ESTADO GLOBAL DE LA APLICACIÓN
+     * =========================================================================
+     */
+    const STATE = {
+      pasoActual: 1,
+      datos: {
+        asesora: "",
+        fecha: "",
+        departamento: "",
+        evaluador: "",
+        plantilla: "",
+        estado: "",
+        cau: "",
+        alumnoNombre: "",
+        alumnoDni: ""
+      },
+      adjuntos: {
+        audios: [],
+        capturas: []
+      },
+      evaluacion: {
+        criticos: {},
+        items: {},
+        observacionesBloque: {},
+        gestion: {},
+        contexto: {},
+        contextoObs: "",
+        fortalezas: "",
+        oportunidades: "",
+        planAccion: ""
+      },
+      integracion: {
+        googleScriptUrl: "",
+        emailDestinoPorDefecto: "",
+        driveFolderId: "1oelDy5AJaXPHQm5YciCMJ7wOL6Jf2CDW"
+      },
+      pendingEmailAction: null
+    };
+
+    /**
+     * =========================================================================
+     * INICIALIZACIÓN AL CARGAR LA PÁGINA
+     * =========================================================================
+     */
+    document.addEventListener("DOMContentLoaded", () => {
+      cargarConfigLocalStorage();
+      inicializarSelectsPaso1();
+      establecerFechaHoy();
+      document.getElementById("apps-script-code").textContent = APPS_SCRIPT_TEMPLATE;
+      actualizarStepperUI();
+    });
+
+    function establecerFechaHoy() {
+      const hoy = new Date();
+      const yyyy = hoy.getFullYear();
+      const mm = String(hoy.getMonth() + 1).padStart(2, "0");
+      const dd = String(hoy.getDate()).padStart(2, "0");
+      const fechaStr = `${yyyy}-${mm}-${dd}`;
+      document.getElementById("input-fecha").value = fechaStr;
+      STATE.datos.fecha = fechaStr;
+    }
+
+    function inicializarSelectsPaso1() {
+      poblarSelect("input-asesora", CONFIG.listas.asesoras);
+      poblarSelect("input-departamento", CONFIG.listas.departamentos);
+      poblarSelect("input-evaluador", CONFIG.listas.evaluadores);
+      poblarSelect("input-plantilla", Object.keys(CONFIG.plantillas));
+      poblarSelect("input-estado", CONFIG.listas.estados);
+      poblarSelect("input-cau", CONFIG.listas.caus);
+    }
+
+    function poblarSelect(elementId, opciones) {
+      const select = document.getElementById(elementId);
+      select.innerHTML = '<option value="">-- Seleccionar --</option>';
+      opciones.forEach((op) => {
+        const option = document.createElement("option");
+        option.value = op;
+        option.textContent = op;
+        select.appendChild(option);
+      });
+    }
+
+    function limpiarErrorCampo(el) {
+      if (el) {
+        el.classList.remove("border-red-500", "ring-2", "ring-red-500/20");
+      }
+    }
+
+    /**
+     * =========================================================================
+     * GESTIÓN DE CONFIGURACIÓN (localStorage + Modal)
+     * =========================================================================
+     */
+    function cargarConfigLocalStorage() {
+      try {
+        const saved = localStorage.getItem("auditoria_persistencia_cfg");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          STATE.integracion.googleScriptUrl = parsed.googleScriptUrl || CONFIG.integracion.googleScriptUrl;
+          STATE.integracion.emailDestinoPorDefecto = parsed.emailDestinoPorDefecto || CONFIG.integracion.emailDestinoPorDefecto;
+          STATE.integracion.driveFolderId = parsed.driveFolderId || CONFIG.integracion.driveFolderId;
+        } else {
+          STATE.integracion = { ...CONFIG.integracion };
+        }
+      } catch (e) {
+        STATE.integracion = { ...CONFIG.integracion };
+      }
+      actualizarIndicadorConfig();
+    }
+
+    function actualizarIndicadorConfig() {
+      const dot = document.getElementById("cfg-status-dot");
+      if (STATE.integracion.googleScriptUrl && STATE.integracion.googleScriptUrl.startsWith("http")) {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        dot.title = "Google Apps Script conectado";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        dot.title = "Pendiente de configurar URL de Drive";
+      }
+    }
+
+    function abrirModalConfig() {
+      document.getElementById("cfg-script-url").value = STATE.integracion.googleScriptUrl || "";
+      document.getElementById("cfg-default-email").value = STATE.integracion.emailDestinoPorDefecto || "";
+      document.getElementById("cfg-folder-id").value = STATE.integracion.driveFolderId || "";
+      cambiarTabConfig("conexion");
+      const modal = document.getElementById("config-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function cerrarModalConfig() {
+      const modal = document.getElementById("config-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function cambiarTabConfig(tab) {
+      const btnCon = document.getElementById("tab-btn-conexion");
+      const btnScr = document.getElementById("tab-btn-script");
+      const contentCon = document.getElementById("tab-content-conexion");
+      const contentScr = document.getElementById("tab-content-script");
+
+      if (tab === "conexion") {
+        btnCon.className = "pb-2.5 text-sm font-semibold border-b-2 border-[#2563eb] text-[#1e3a8a]";
+        btnScr.className = "pb-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700";
+        contentCon.classList.remove("hidden");
+        contentScr.classList.add("hidden");
+      } else {
+        btnScr.className = "pb-2.5 text-sm font-semibold border-b-2 border-[#2563eb] text-[#1e3a8a]";
+        btnCon.className = "pb-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700";
+        contentScr.classList.remove("hidden");
+        contentCon.classList.add("hidden");
+      }
+    }
+
+    function guardarConfiguracionModal() {
+      STATE.integracion.googleScriptUrl = document.getElementById("cfg-script-url").value.trim();
+      STATE.integracion.emailDestinoPorDefecto = document.getElementById("cfg-default-email").value.trim();
+      STATE.integracion.driveFolderId = document.getElementById("cfg-folder-id").value.trim();
+
+      try {
+        localStorage.setItem("auditoria_persistencia_cfg", JSON.stringify(STATE.integracion));
+      } catch (e) {
+        console.warn("No se pudo guardar en localStorage", e);
+      }
+      actualizarIndicadorConfig();
+      cerrarModalConfig();
+      mostrarToast("Configuración guardada correctamente.", "success");
+    }
+
+    function copiarCodigoAppsScript() {
+      copiarTextoPortapapeles(APPS_SCRIPT_TEMPLATE);
+      mostrarToast("Código de Google Apps Script copiado al portapapeles.", "success");
+    }
+
+    /**
+     * =========================================================================
+     * MANEJO DE ARCHIVOS ADJUNTOS (PANTALLA 1)
+     * =========================================================================
+     */
+    function manejarSeleccionAudio(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+      STATE.adjuntos.audios = [...STATE.adjuntos.audios, ...files];
+      event.target.value = "";
+      renderizarListaAudios();
+    }
+
+    function quitarAudio(index) {
+      STATE.adjuntos.audios.splice(index, 1);
+      renderizarListaAudios();
+    }
+
+    function renderizarListaAudios() {
+      const statusText = document.getElementById("audio-status-text");
+      const listBox = document.getElementById("audio-list-box");
+      const total = STATE.adjuntos.audios.length;
+
+      if (total === 0) {
+        statusText.textContent = "Sin archivos seleccionados";
+        listBox.classList.add("hidden");
+        listBox.innerHTML = "";
+        return;
+      }
+
+      statusText.textContent = `${total} audio(s) seleccionado(s)`;
+      listBox.classList.remove("hidden");
+      listBox.innerHTML = STATE.adjuntos.audios
+        .map(
+          (file, idx) => `
+          <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
+            <span class="truncate text-slate-700 font-medium">🎵 ${escaparHTML(file.name)} (${formatearTamano(file.size)})</span>
+            <button type="button" onclick="quitarAudio(${idx})" class="text-red-600 hover:text-red-800 font-bold px-1.5 shrink-0" title="Quitar audio">✕</button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function manejarSeleccionCapturas(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+      STATE.adjuntos.capturas = [...STATE.adjuntos.capturas, ...files];
+      event.target.value = "";
+      renderizarListaCapturas();
+    }
+
+    function quitarCaptura(index) {
+      STATE.adjuntos.capturas.splice(index, 1);
+      renderizarListaCapturas();
+    }
+
+    function renderizarListaCapturas() {
+      const statusText = document.getElementById("capturas-status-text");
+      const listBox = document.getElementById("capturas-list-box");
+      const total = STATE.adjuntos.capturas.length;
+
+      if (total === 0) {
+        statusText.textContent = "Sin archivos seleccionados";
+        listBox.classList.add("hidden");
+        listBox.innerHTML = "";
+        return;
+      }
+
+      statusText.textContent = `${total} archivo(s) seleccionado(s)`;
+      listBox.classList.remove("hidden");
+      listBox.innerHTML = STATE.adjuntos.capturas
+        .map(
+          (file, idx) => `
+          <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
+            <span class="truncate text-slate-700 font-medium">📎 ${escaparHTML(file.name)}</span>
+            <button type="button" onclick="quitarCaptura(${idx})" class="text-red-600 hover:text-red-800 font-bold px-1.5 shrink-0" title="Quitar archivo">✕</button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function formatearTamano(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    /**
+     * =========================================================================
+     * NAVEGACIÓN ENTRE PASOS (1 Datos -> 2 Evaluación -> 3 Devolución)
+     * =========================================================================
+     */
+    function capturarDatosPaso1() {
+      STATE.datos.asesora = document.getElementById("input-asesora").value;
+      STATE.datos.fecha = document.getElementById("input-fecha").value;
+      STATE.datos.departamento = document.getElementById("input-departamento").value;
+      STATE.datos.evaluador = document.getElementById("input-evaluador").value;
+      STATE.datos.plantilla = document.getElementById("input-plantilla").value;
+      STATE.datos.estado = document.getElementById("input-estado").value;
+      STATE.datos.cau = document.getElementById("input-cau").value;
+      STATE.datos.alumnoNombre = document.getElementById("input-alumno-nombre").value.trim();
+      STATE.datos.alumnoDni = document.getElementById("input-alumno-dni").value.trim();
+    }
+
+    function onCambiarPlantilla(nuevaPlantilla) {
+      const anterior = STATE.datos.plantilla;
+      STATE.datos.plantilla = nuevaPlantilla;
+      if (nuevaPlantilla && nuevaPlantilla !== anterior) {
+        inicializarEstadoEvaluacion(nuevaPlantilla);
+      }
+      const selectEl = document.getElementById("input-plantilla");
+      limpiarErrorCampo(selectEl);
+    }
+
+    function inicializarEstadoEvaluacion(tipoPlantilla) {
+      const tpl = CONFIG.plantillas[tipoPlantilla];
+      if (!tpl) return;
+
+      STATE.evaluacion = {
+        criticos: {},
+        items: {},
+        observacionesBloque: {},
+        gestion: {},
+        contexto: {},
+        contextoObs: "",
+        fortalezas: "",
+        oportunidades: "",
+        planAccion: ""
+      };
+
+      tpl.criticos.forEach((c) => {
+        STATE.evaluacion.criticos[c.id] = "No";
+      });
+
+      tpl.bloques.forEach((b) => {
+        STATE.evaluacion.observacionesBloque[b.id] = "";
+        b.items.forEach((item) => {
+          STATE.evaluacion.items[item.id] = null;
+        });
+      });
+
+      tpl.gestion.forEach((g) => {
+        STATE.evaluacion.gestion[g.id] = null;
+      });
+      tpl.contexto.forEach((ctx) => {
+        STATE.evaluacion.contexto[ctx.id] = null;
+      });
+    }
+
+    function continuarAEvaluacion() {
+      capturarDatosPaso1();
+
+      const camposObligatorios = [
+        { valor: STATE.datos.asesora, id: "input-asesora", nombre: "Asesora" },
+        { valor: STATE.datos.evaluador, id: "input-evaluador", nombre: "Evaluador" },
+        { valor: STATE.datos.plantilla, id: "input-plantilla", nombre: "Tipo de plantilla" }
+      ];
+
+      const faltantes = camposObligatorios.filter((c) => !c.valor);
+      if (faltantes.length > 0) {
+        faltantes.forEach((f) => {
+          const el = document.getElementById(f.id);
+          if (el) el.classList.add("border-red-500", "ring-2", "ring-red-500/20");
+        });
+        const primerEl = document.getElementById(faltantes[0].id);
+        if (primerEl) primerEl.focus();
+        mostrarToast(`Completá los campos obligatorios: ${faltantes.map((f) => f.nombre).join(", ")}.`, "error");
+        return;
+      }
+
+      const tpl = CONFIG.plantillas[STATE.datos.plantilla];
+      if (!tpl.criticos.every((c) => c.id in STATE.evaluacion.criticos)) {
+        inicializarEstadoEvaluacion(STATE.datos.plantilla);
+      }
+
+      renderizarPantallaEvaluacion();
+      irAPaso(2);
+    }
+
+    function generarDevolucion() {
+      capturarDatosPaso1();
+      if (!STATE.datos.plantilla) {
+        mostrarToast("Seleccioná un Tipo de plantilla antes de generar la devolución.", "error");
+        irAPaso(1);
+        return;
+      }
+      STATE.evaluacion.contextoObs = document.getElementById("input-contexto-obs").value;
+      STATE.evaluacion.fortalezas = document.getElementById("input-fortalezas").value;
+      STATE.evaluacion.oportunidades = document.getElementById("input-oportunidades").value;
+      STATE.evaluacion.planAccion = document.getElementById("input-plan-accion").value;
+
+      renderizarPantallaDevolucion();
+      irAPaso(3);
+    }
+
+    function irAPaso(numPaso) {
+      if (numPaso >= 2) {
+        capturarDatosPaso1();
+        if (!STATE.datos.plantilla) {
+          mostrarToast("Primero seleccioná el Tipo de plantilla en el Paso 1.", "error");
+          numPaso = 1;
+        } else if (numPaso === 2 && document.getElementById("bloques-container").innerHTML.trim() === "") {
+          const tpl = CONFIG.plantillas[STATE.datos.plantilla];
+          if (!tpl.criticos.every((c) => c.id in STATE.evaluacion.criticos)) {
+            inicializarEstadoEvaluacion(STATE.datos.plantilla);
+          }
+          renderizarPantallaEvaluacion();
+        } else if (numPaso === 3) {
+          renderizarPantallaDevolucion();
+        }
+      }
+
+      STATE.pasoActual = numPaso;
+      document.getElementById("paso-1").classList.toggle("hidden", numPaso !== 1);
+      document.getElementById("paso-2").classList.toggle("hidden", numPaso !== 2);
+      document.getElementById("paso-3").classList.toggle("hidden", numPaso !== 3);
+
+      actualizarStepperUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function actualizarStepperUI() {
+      [1, 2, 3].forEach((step) => {
+        const btn = document.getElementById(`stepper-btn-${step}`);
+        const num = document.getElementById(`stepper-num-${step}`);
+        const lbl = document.getElementById(`stepper-lbl-${step}`);
+
+        if (step === STATE.pasoActual) {
+          btn.className = "w-full flex items-center justify-center sm:justify-start gap-2.5 px-3 py-2.5 rounded-xl border border-[#2563eb] bg-blue-50/80 text-left shadow-2xs transition";
+          num.className = "w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 bg-[#2563eb] text-white";
+          lbl.className = "text-xs sm:text-sm font-bold text-[#1e3a8a] truncate";
+        } else if (step < STATE.pasoActual) {
+          btn.className = "w-full flex items-center justify-center sm:justify-start gap-2.5 px-3 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 text-left transition";
+          num.className = "w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 bg-emerald-600 text-white";
+          lbl.className = "text-xs sm:text-sm font-semibold text-emerald-900 truncate";
+        } else {
+          btn.className = "w-full flex items-center justify-center sm:justify-start gap-2.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition";
+          num.className = "w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 bg-slate-200 text-slate-600";
+          lbl.className = "text-xs sm:text-sm font-semibold text-slate-500 truncate";
+        }
+      });
+    }
+
+    /**
+     * =========================================================================
+     * RENDERIZADO DE PANTALLA 2 (EVALUACIÓN)
+     * =========================================================================
+     */
+    function renderizarPantallaEvaluacion() {
+      const tpl = CONFIG.plantillas[STATE.datos.plantilla];
+      if (!tpl) return;
+
+      document.getElementById("titulo-atributos-plantilla").textContent = tpl.tituloAtributos;
+      document.getElementById("badge-objetivo-calidad").textContent = `Objetivo: ${CONFIG.objetivoCalidad}%`;
+
+      // 1. Navegación rápida por anclas en la barra sticky
+      const anchorsEl = document.getElementById("sticky-anchors");
+      const anchorItems = [
+        { href: "#sec-criticos", label: "Críticos" },
+        ...tpl.bloques.map((b) => ({ href: `#bloque-${b.id}`, label: b.anclaCorta })),
+        { href: "#sec-gestion", label: "Gestión" },
+        { href: "#sec-contexto", label: "Contexto" },
+        { href: "#sec-devolucion-cualitativa", label: "Devolución" }
+      ];
+      anchorsEl.innerHTML = anchorItems
+        .map(
+          (a) => `
+          <a href="${a.href}" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-[#1e3a8a] hover:bg-blue-50 whitespace-nowrap transition">
+            ${escaparHTML(a.label)}
+          </a>
+        `
+        )
+        .join("");
+
+      // 2. Errores Críticos
+      const criticosEl = document.getElementById("criticos-container");
+      criticosEl.innerHTML = tpl.criticos
+        .map((c) => {
+          const val = STATE.evaluacion.criticos[c.id] || "No";
+          return `
+            <div class="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div class="pr-2">
+                <div class="text-sm font-bold text-slate-900">${escaparHTML(c.titulo)}</div>
+                <p class="text-xs text-slate-500 mt-0.5">${escaparHTML(c.descripcion)}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="setCritico('${c.id}', 'Sí')"
+                  class="pill-btn px-4 py-1.5 rounded-xl text-xs font-bold border ${
+                    val === "Sí"
+                      ? "bg-red-600 border-red-600 text-white shadow-xs"
+                      : "bg-white border-slate-300 text-slate-600 hover:bg-red-50 hover:border-red-300"
+                  }">
+                  Sí
+                </button>
+                <button type="button" onclick="setCritico('${c.id}', 'No')"
+                  class="pill-btn px-4 py-1.5 rounded-xl text-xs font-bold border ${
+                    val === "No"
+                      ? "bg-slate-800 border-slate-800 text-white shadow-xs"
+                      : "bg-white border-slate-300 text-slate-600 hover:bg-slate-100"
+                  }">
+                  No
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      // 3. Los 4 Bloques de Atributos Evaluados
+      const bloquesEl = document.getElementById("bloques-container");
+      bloquesEl.innerHTML = tpl.bloques
+        .map((bloque) => {
+          const itemsHTML = bloque.items
+            .map((item) => {
+              const estado = STATE.evaluacion.items[item.id];
+              const indicadorPendiente = !estado
+                ? `<span class="w-2 h-2 rounded-full bg-[#f59e0b] shrink-0" title="Ítem pendiente de evaluar"></span>`
+                : "";
+              return `
+                <div class="py-4 first:pt-2 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                  <div class="flex-1 pr-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      ${indicadorPendiente}
+                      <span class="text-sm font-semibold text-slate-900">${escaparHTML(item.titulo)}</span>
+                      <span class="px-2 py-0.5 rounded-md bg-blue-50 text-[#1e3a8a] border border-blue-100 text-[11px] font-bold">
+                        ${escaparHTML(item.pesoTexto)}
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">${escaparHTML(item.descripcion)}</p>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="setItemEstado('${item.id}', 'Cumple')"
+                      class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-bold border ${
+                        estado === "Cumple"
+                          ? "bg-emerald-600 border-emerald-600 text-white shadow-2xs"
+                          : "bg-white border-slate-300 text-slate-600 hover:border-emerald-400 hover:text-emerald-700"
+                      }">
+                      Cumple
+                    </button>
+                    <button type="button" onclick="setItemEstado('${item.id}', 'No cumple')"
+                      class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-bold border ${
+                        estado === "No cumple"
+                          ? "bg-red-600 border-red-600 text-white shadow-2xs"
+                          : "bg-white border-slate-300 text-slate-600 hover:border-red-400 hover:text-red-700"
+                      }">
+                      No cumple
+                    </button>
+                    <button type="button" onclick="setItemEstado('${item.id}', 'N/A')"
+                      class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-bold border ${
+                        estado === "N/A"
+                          ? "bg-slate-600 border-slate-600 text-white shadow-2xs"
+                          : "bg-white border-slate-300 text-slate-600 hover:border-slate-400 hover:text-slate-800"
+                      }">
+                      N/A
+                    </button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          const obsActual = STATE.evaluacion.observacionesBloque[bloque.id] || "";
+
+          return `
+            <div id="bloque-${bloque.id}" class="scroll-mt-24 bg-white rounded-2xl border border-[#e2e8f0] shadow-2xs overflow-hidden">
+              <!-- Cabecera del Bloque -->
+              <div class="bg-slate-50/90 border-b border-slate-200 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900">${escaparHTML(bloque.titulo)}</h3>
+                  <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-[#1e3a8a] text-xs font-bold">
+                    [Peso: ${bloque.peso}%]
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
+                  <button type="button" onclick="marcarTodoCumpleBloque('${bloque.id}')"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition">
+                    <span>✓ Todo cumple</span>
+                  </button>
+                  <span id="badge-pct-${bloque.id}" class="px-3 py-1 rounded-xl bg-slate-200 text-slate-800 text-xs font-extrabold">
+                    0%
+                  </span>
+                </div>
+              </div>
+
+              <!-- Lista de Criterios -->
+              <div class="px-5 divide-y divide-slate-100">
+                ${itemsHTML}
+              </div>
+
+              <!-- Pie de Bloque + Observaciones -->
+              <div class="bg-slate-50/70 border-t border-slate-200 px-5 py-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span class="font-bold text-slate-600 uppercase tracking-wider">Resultado del bloque</span>
+                  <span id="resumen-bloque-${bloque.id}" class="font-semibold text-slate-800">
+                    0% (0 cumplen, 0 no cumplen) aporta 0 de ${bloque.peso} pts
+                  </span>
+                </div>
+
+                <div>
+                  <label for="obs-${bloque.id}" class="block text-xs font-semibold text-slate-600 mb-1">
+                    Observaciones específicas del bloque
+                  </label>
+                  <textarea id="obs-${bloque.id}" rows="2"
+                    oninput="STATE.evaluacion.observacionesBloque['${bloque.id}'] = this.value"
+                    placeholder="Detalles u observaciones de este bloque..."
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#2563eb] focus:ring-2 focus:ring-blue-500/20 outline-none transition">${escaparHTML(obsActual)}</textarea>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      // 4. Gestión de Procesos, Herramientas y Control Operativo
+      const gestionEl = document.getElementById("gestion-container");
+      gestionEl.innerHTML = tpl.gestion
+        .map((g) => {
+          const val = STATE.evaluacion.gestion[g.id];
+          const botones = g.opciones
+            .map((op) => {
+              let activeClass = "bg-white border-slate-300 text-slate-600 hover:bg-slate-50";
+              if (val === op) {
+                if (op === "Sí") activeClass = "bg-emerald-600 border-emerald-600 text-white shadow-2xs";
+                else if (op === "No") activeClass = "bg-red-600 border-red-600 text-white shadow-2xs";
+                else activeClass = "bg-slate-600 border-slate-600 text-white shadow-2xs";
+              }
+              return `
+                <button type="button" onclick="setGestion('${g.id}', '${op}')"
+                  class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-bold border ${activeClass}">
+                  ${op}
+                </button>
+              `;
+            })
+            .join("");
+
+          return `
+            <div class="py-4 first:pt-0 last:pb-0 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+              <div class="flex-1 pr-2">
+                <div class="text-sm font-semibold text-slate-900">${escaparHTML(g.pregunta)}</div>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">${escaparHTML(g.descripcion)}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${botones}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      // 5. Contexto Operativo
+      const contextoEl = document.getElementById("contexto-container");
+      contextoEl.innerHTML = tpl.contexto
+        .map((ctx) => {
+          const val = STATE.evaluacion.contexto[ctx.id];
+          const botones = ctx.opciones
+            .map((op) => {
+              let activeClass = "bg-white border-slate-300 text-slate-600 hover:bg-slate-50";
+              if (val === op) {
+                if (op === "Sí") activeClass = "bg-amber-600 border-amber-600 text-white shadow-2xs";
+                else activeClass = "bg-slate-700 border-slate-700 text-white shadow-2xs";
+              }
+              return `
+                <button type="button" onclick="setContexto('${ctx.id}', '${op}')"
+                  class="pill-btn px-4 py-1.5 rounded-full text-xs font-bold border ${activeClass}">
+                  ${op}
+                </button>
+              `;
+            })
+            .join("");
+
+          return `
+            <div class="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div class="text-sm font-semibold text-slate-900 pr-2">${escaparHTML(ctx.pregunta)}</div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${botones}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      document.getElementById("input-contexto-obs").value = STATE.evaluacion.contextoObs || "";
+      document.getElementById("input-fortalezas").value = STATE.evaluacion.fortalezas || "";
+      document.getElementById("input-oportunidades").value = STATE.evaluacion.oportunidades || "";
+      document.getElementById("input-plan-accion").value = STATE.evaluacion.planAccion || "";
+
+      actualizarCalculosEnVivo();
+    }
+
+    /**
+     * =========================================================================
+     * INTERACCIONES DE EVALUACIÓN
+     * =========================================================================
+     */
+    function setCritico(criticoId, valor) {
+      STATE.evaluacion.criticos[criticoId] = valor;
+      renderizarPantallaEvaluacion();
+    }
+
+    function setItemEstado(itemId, nuevoEstado) {
+      if (STATE.evaluacion.items[itemId] === nuevoEstado) {
+        STATE.evaluacion.items[itemId] = null;
+      } else {
+        STATE.evaluacion.items[itemId] = nuevoEstado;
+      }
+      renderizarPantallaEvaluacion();
+    }
+
+    function marcarTodoCumpleBloque(bloqueId) {
+      const tpl = CONFIG.plantillas[STATE.datos.plantilla];
+      if (!tpl) return;
+      const bloque = tpl.bloques.find((b) => b.id === bloqueId);
+      if (!bloque) return;
+
+      bloque.items.forEach((item) => {
+        STATE.evaluacion.items[item.id] = "Cumple";
+      });
+      renderizarPantallaEvaluacion();
+      mostrarToast(`Todos los ítems de "${bloque.titulo}" marcados como Cumple.`, "info");
+    }
+
+    function setGestion(gestionId, valor) {
+      STATE.evaluacion.gestion[gestionId] =
+        STATE.evaluacion.gestion[gestionId] === valor ? null : valor;
+      renderizarPantallaEvaluacion();
+    }
+
+    function setContexto(contextoId, valor) {
+      STATE.evaluacion.contexto[contextoId] =
+        STATE.evaluacion.contexto[contextoId] === valor ? null : valor;
+      renderizarPantallaEvaluacion();
+    }
+
+    /**
+     * =========================================================================
+     * MOTOR DE CÁLCULO DE PUNTAJES
+     * =========================================================================
+     */
+    function calcularResultados() {
+      const tpl = CONFIG.plantillas[STATE.datos.plantilla];
+      if (!tpl) {
+        return {
+          puntajeFinal: 0,
+          cumpleObjetivo: false,
+          hayErrorCritico: false,
+          criticosActivados: [],
+          totalItems: 0,
+          itemsMarcados: 0,
+          bloques: []
+        };
+      }
+
+      const criticosActivados = tpl.criticos.filter(
+        (c) => STATE.evaluacion.criticos[c.id] === "Sí"
+      );
+      const hayErrorCritico = criticosActivados.length > 0;
+
+      let totalItems = 0;
+      let itemsMarcados = 0;
+
+      const resultadosBloques = tpl.bloques.map((bloque) => {
+        let cumplenCount = 0;
+        let noCumplenCount = 0;
+        let naCount = 0;
+        let sinMarcarCount = 0;
+
+        let pesoCumple = 0;
+        let pesoNoCumple = 0;
+
+        bloque.items.forEach((item) => {
+          totalItems++;
+          const st = STATE.evaluacion.items[item.id];
+          const w = item.peso || 1;
+
+          if (st === "Cumple") {
+            itemsMarcados++;
+            cumplenCount++;
+            pesoCumple += w;
+          } else if (st === "No cumple") {
+            itemsMarcados++;
+            noCumplenCount++;
+            pesoNoCumple += w;
+          } else if (st === "N/A") {
+            itemsMarcados++;
+            naCount++;
+          } else {
+            sinMarcarCount++;
+          }
+        });
+
+        const totalEvaluados = cumplenCount + noCumplenCount;
+        const esTodoNA = bloque.items.length > 0 && naCount === bloque.items.length;
+
+        let porcentajeBloque = 0;
+        if (esTodoNA) {
+          porcentajeBloque = null;
+        } else if (totalEvaluados > 0) {
+          porcentajeBloque = (pesoCumple / (pesoCumple + pesoNoCumple)) * 100;
+        } else {
+          porcentajeBloque = 0;
+        }
+
+        return {
+          id: bloque.id,
+          titulo: bloque.titulo,
+          peso: bloque.peso,
+          cumplenCount,
+          noCumplenCount,
+          naCount,
+          sinMarcarCount,
+          esTodoNA,
+          porcentajeBloque,
+          aportePuntos: 0
+        };
+      });
+
+      const pesoActivoTotal = resultadosBloques.reduce(
+        (acc, b) => (b.esTodoNA ? acc : acc + b.peso),
+        0
+      );
+
+      let sumaPuntaje = 0;
+      resultadosBloques.forEach((b) => {
+        if (b.esTodoNA || pesoActivoTotal === 0) {
+          b.aportePuntos = 0;
+        } else {
+          const pesoNormalizado = (b.peso / pesoActivoTotal) * 100;
+          b.aportePuntos = (b.porcentajeBloque / 100) * pesoNormalizado;
+          sumaPuntaje += b.aportePuntos;
+        }
+      });
+
+      const puntajeFinal = hayErrorCritico ? 0 : Math.round(sumaPuntaje * 100) / 100;
+      const puntajeRedondeado = hayErrorCritico ? 0 : Math.round(sumaPuntaje);
+      const cumpleObjetivo = !hayErrorCritico && puntajeRedondeado >= CONFIG.objetivoCalidad;
+
+      return {
+        puntajeFinal: puntajeRedondeado,
+        puntajeExacto: puntajeFinal,
+        cumpleObjetivo,
+        hayErrorCritico,
+        criticosActivados,
+        totalItems,
+        itemsMarcados,
+        bloques: resultadosBloques
+      };
+    }
+
+    function actualizarCalculosEnVivo() {
+      const res = calcularResultados();
+
+      document.getElementById("live-items-counter").textContent =
+        `${res.itemsMarcados}/${res.totalItems} ítems marcados`;
+
+      const critAlert = document.getElementById("live-critical-alert");
+      if (res.hayErrorCritico) {
+        critAlert.classList.remove("hidden");
+        critAlert.classList.add("inline-flex");
+      } else {
+        critAlert.classList.add("hidden");
+        critAlert.classList.remove("inline-flex");
+      }
+
+      const scoreBadge = document.getElementById("live-score-badge");
+      const scoreValue = document.getElementById("live-score-value");
+      scoreValue.textContent = `${res.puntajeFinal}%`;
+
+      if (res.cumpleObjetivo) {
+        scoreBadge.className =
+          "flex items-center gap-1.5 px-3.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-extrabold text-lg sm:text-xl";
+      } else {
+        scoreBadge.className =
+          "flex items-center gap-1.5 px-3.5 py-1 rounded-xl bg-red-50 border border-red-200 text-red-700 font-extrabold text-lg sm:text-xl";
+      }
+
+      res.bloques.forEach((b) => {
+        const badgePct = document.getElementById(`badge-pct-${b.id}`);
+        const resumenEl = document.getElementById(`resumen-bloque-${b.id}`);
+        if (!badgePct || !resumenEl) return;
+
+        if (b.esTodoNA) {
+          badgePct.textContent = "N/A";
+          badgePct.className = "px-3 py-1 rounded-xl bg-slate-200 text-slate-700 text-xs font-extrabold";
+          resumenEl.textContent = "N/A (todos los ítems en N/A — peso redistribuido)";
+        } else {
+          const pctRed = Math.round(b.porcentajeBloque);
+          const aporteRed = Number(b.aportePuntos.toFixed(2));
+          badgePct.textContent = `${pctRed}%`;
+          if (pctRed >= CONFIG.objetivoCalidad) {
+            badgePct.className = "px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold";
+          } else {
+            badgePct.className = "px-3 py-1 rounded-xl bg-slate-200 text-slate-800 text-xs font-extrabold";
+          }
+          resumenEl.textContent = `${pctRed}% (${b.cumplenCount} cumplen, ${b.noCumplenCount} no cumplen) aporta ${aporteRed} de ${b.peso} pts`;
+        }
+      });
+    }
+
+    /**
+     * =========================================================================
+     * RENDERIZADO DE PANTALLA 3 (REPORTE DE CALIDAD / DEVOLUCIÓN)
+     * =========================================================================
+     */
+    function renderizarPantallaDevolucion() {
+      const tpl = CONFIG.plantillas[STATE.datos.plantilla];
+      if (!tpl) return;
+
+      const res = calcularResultados();
+      const asesora = STATE.datos.asesora || "ASESORA SIN DEFINIR";
+      const iniciales = obtenerIniciales(asesora);
+
+      document.getElementById("rep-iniciales").textContent = iniciales;
+      document.getElementById("rep-plantilla-badge").textContent = tpl.nombreCorto;
+      document.getElementById("rep-asesora-nombre").textContent = asesora;
+      document.getElementById("rep-badge-depto").textContent = STATE.datos.departamento || "Depto: -";
+      document.getElementById("rep-badge-cau").textContent = `CAU ${STATE.datos.cau || "-"}`;
+      document.getElementById("rep-badge-estado").textContent = `Estado ${STATE.datos.estado || "-"}`;
+
+      document.getElementById("rep-fecha").textContent = formatearFechaLatam(STATE.datos.fecha);
+      document.getElementById("rep-evaluador").textContent = STATE.datos.evaluador || "-";
+
+      const alumnoTxt = STATE.datos.alumnoNombre
+        ? `${STATE.datos.alumnoNombre}${STATE.datos.alumnoDni ? " (" + STATE.datos.alumnoDni + ")" : ""}`
+        : STATE.datos.alumnoDni || "-";
+      document.getElementById("rep-alumno").textContent = alumnoTxt;
+
+      const puntajeEl = document.getElementById("rep-puntaje-grande");
+      const estadoEl = document.getElementById("rep-estado-cumplimiento");
+      puntajeEl.textContent = `${res.puntajeFinal}%`;
+      document.getElementById("rep-objetivo-valor").textContent = `${CONFIG.objetivoCalidad}%`;
+      document.getElementById("rep-resumen-items").textContent = `${res.itemsMarcados}/${res.totalItems} ítems evaluados`;
+
+      if (res.cumpleObjetivo) {
+        puntajeEl.className = "text-4xl sm:text-5xl font-black tracking-tight text-emerald-600";
+        estadoEl.textContent = "Cumple";
+        estadoEl.className =
+          "inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800 border border-emerald-200";
+      } else {
+        puntajeEl.className = "text-4xl sm:text-5xl font-black tracking-tight text-red-600";
+        estadoEl.textContent = "No cumple";
+        estadoEl.className =
+          "inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-bold bg-red-100 text-red-700 border border-red-200";
+      }
+
+      const alertaCritEl = document.getElementById("rep-alerta-critico");
+      if (res.hayErrorCritico) {
+        const nombresCrit = res.criticosActivados.map((c) => c.titulo).join(", ");
+        alertaCritEl.innerHTML = `<strong>⚠ Error Crítico detectado:</strong> ${escaparHTML(nombresCrit)}. Por normativa de calidad, la nota final de la auditoría es <strong>0% (No cumple)</strong>.`;
+        alertaCritEl.classList.remove("hidden");
+      } else {
+        alertaCritEl.classList.add("hidden");
+      }
+
+      const criteriosBloquesEl = document.getElementById("rep-criterios-bloques");
+      criteriosBloquesEl.innerHTML = tpl.bloques
+        .map((bloque, idx) => {
+          const bRes = res.bloques[idx];
+          const pctTxt = bRes.esTodoNA ? "N/A" : `${Math.round(bRes.porcentajeBloque)}%`;
+          const cumpleBloque = !bRes.esTodoNA && Math.round(bRes.porcentajeBloque) >= CONFIG.objetivoCalidad;
+
+          let badgeEstadoBloque = "";
+          if (bRes.esTodoNA) {
+            badgeEstadoBloque = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700">N/A</span>`;
+          } else if (cumpleBloque) {
+            badgeEstadoBloque = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Cumple</span>`;
+          } else {
+            badgeEstadoBloque = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700">No cumple</span>`;
+          }
+
+          const pillsCriterios = bloque.items
+            .map((item) => {
+              const st = STATE.evaluacion.items[item.id];
+              if (st === "Cumple") {
+                return `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium">
+                    <span class="font-bold text-emerald-600">✓</span>
+                    <span>${escaparHTML(item.titulo)}</span>
+                  </span>
+                `;
+              } else if (st === "No cumple") {
+                return `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-900 text-xs font-medium">
+                    <span class="font-bold text-red-600">✕</span>
+                    <span>${escaparHTML(item.titulo)}</span>
+                  </span>
+                `;
+              } else {
+                return `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 text-xs font-medium">
+                    <span class="font-bold text-slate-400">—</span>
+                    <span>${escaparHTML(item.titulo)} ${st === "N/A" ? "(N/A)" : "(Sin evaluar)"}</span>
+                  </span>
+                `;
+              }
+            })
+            .join("");
+
+          const obsTexto = (STATE.evaluacion.observacionesBloque[bloque.id] || "").trim();
+          const obsHTML = obsTexto
+            ? `<div class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-600"><strong class="text-slate-800">Observaciones:</strong> ${escaparHTML(obsTexto)}</div>`
+            : "";
+
+          return `
+            <div class="rounded-xl border border-slate-200 p-4 bg-white">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+                <div class="font-bold text-sm text-slate-900">
+                  ${escaparHTML(bloque.titulo)} <span class="text-slate-500 font-semibold">(${bloque.peso}%)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-extrabold text-slate-800">${pctTxt}</span>
+                  ${badgeEstadoBloque}
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${pillsCriterios}
+              </div>
+              ${obsHTML}
+            </div>
+          `;
+        })
+        .join("");
+
+      const gestionListaEl = document.getElementById("rep-gestion-lista");
+      gestionListaEl.innerHTML = tpl.gestion
+        .map((g) => {
+          const val = STATE.evaluacion.gestion[g.id] || "Sin responder";
+          return `
+            <div class="px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
+              <span class="text-slate-700 font-medium">${escaparHTML(g.pregunta)}</span>
+              ${renderPillRespuesta(val)}
+            </div>
+          `;
+        })
+        .join("");
+
+      const contextoListaEl = document.getElementById("rep-contexto-lista");
+      let contextoHTML = tpl.contexto
+        .map((ctx) => {
+          const val = STATE.evaluacion.contexto[ctx.id] || "Sin responder";
+          return `
+            <div class="px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
+              <span class="text-slate-700 font-medium">${escaparHTML(ctx.pregunta)}</span>
+              ${renderPillRespuesta(val)}
+            </div>
+          `;
+        })
+        .join("");
+
+      if (STATE.evaluacion.contextoObs && STATE.evaluacion.contextoObs.trim() !== "") {
+        contextoHTML += `
+          <div class="px-4 py-3 bg-slate-50/70 text-xs text-slate-600">
+            <strong class="text-slate-800">Observaciones de contexto:</strong> ${escaparHTML(STATE.evaluacion.contextoObs.trim())}
+          </div>
+        `;
+      }
+      contextoListaEl.innerHTML = contextoHTML;
+
+      const cualiContainer = document.getElementById("rep-cualitativa-contenido");
+      const fort = (STATE.evaluacion.fortalezas || "").trim() || "Sin observaciones registradas.";
+      const opor = (STATE.evaluacion.oportunidades || "").trim() || "Sin oportunidades registradas.";
+      const plan = (STATE.evaluacion.planAccion || "").trim() || "Sin compromisos definidos.";
+
+      cualiContainer.innerHTML = `
+        <div class="w-full rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1.5">💪 FORTALEZAS IDENTIFICADAS</div>
+          <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">${escaparHTML(fort)}</p>
+        </div>
+        <div class="w-full rounded-xl border border-amber-200 bg-amber-50/40 p-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1.5">🎯 OPORTUNIDADES DE MEJORA</div>
+          <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">${escaparHTML(opor)}</p>
+        </div>
+        <div class="w-full rounded-xl border border-blue-200 bg-blue-50/40 p-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#1e3a8a] mb-1.5">📌 PLAN DE ACCIÓN / COMPROMISOS</div>
+          <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">${escaparHTML(plan)}</p>
+        </div>
+      `;
+
+      const adjuntosEl = document.getElementById("rep-adjuntos-box");
+      const audioTexto =
+        STATE.adjuntos.audios.length > 0
+          ? `🎵 <strong>${STATE.adjuntos.audios.length} audio(s) de llamada:</strong> ${STATE.adjuntos.audios.map((f) => escaparHTML(f.name)).join(", ")}`
+          : `🔇 Sin audios`;
+      const capturasTexto =
+        STATE.adjuntos.capturas.length > 0
+          ? `🖼️ <strong>${STATE.adjuntos.capturas.length} captura(s) de la gestión:</strong> ${STATE.adjuntos.capturas.map((f) => escaparHTML(f.name)).join(", ")}`
+          : `🖼️ 0 captura(s) de la gestión`;
+
+      adjuntosEl.innerHTML = `
+        <span>${audioTexto}</span>
+        <span class="text-slate-300">|</span>
+        <span>${capturasTexto}</span>
+      `;
+    }
+
+    function renderPillRespuesta(val) {
+      if (val === "Sí") {
+        return `<span class="self-start sm:self-auto px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 shrink-0">Sí</span>`;
+      }
+      if (val === "No") {
+        return `<span class="self-start sm:self-auto px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700 shrink-0">No</span>`;
+      }
+      if (val === "N/A") {
+        return `<span class="self-start sm:self-auto px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700 shrink-0">N/A</span>`;
+      }
+      return `<span class="self-start sm:self-auto px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-400 shrink-0">Sin responder</span>`;
+    }
+
+    /**
+     * =========================================================================
+     * GENERACIÓN DE TEXTO FORMATEADO + COPIAR / EMAIL / GOOGLE DRIVE
+     * =========================================================================
+     */
+    function construirTextoPlanoReporte() {
+      const tpl = CONFIG.plantillas[STATE.datos.plantilla];
+      const res = calcularResultados();
+      const lineas = [];
+      const sep = "------------------------------------------";
+
+      const alumnoTxt = STATE.datos.alumnoNombre
+        ? `${STATE.datos.alumnoNombre}${STATE.datos.alumnoDni ? " (" + STATE.datos.alumnoDni + ")" : ""}`
+        : STATE.datos.alumnoDni || "-";
+
+      const cantAudios = STATE.adjuntos.audios.length;
+      const audioTxt =
+        cantAudios === 0
+          ? "sin audio"
+          : cantAudios === 1
+            ? "1 audio de la llamada"
+            : `${cantAudios} audios de llamada`;
+      const capturasTxt = `${STATE.adjuntos.capturas.length} captura(s)`;
+
+      lineas.push(`📋 EVALUACIÓN DE CALIDAD — PERSISTENCIA (${tpl.nombreCorto.toUpperCase()})`);
+      lineas.push(`Asesora: ${STATE.datos.asesora || "-"}`);
+      lineas.push(`Fecha: ${formatearFechaLatam(STATE.datos.fecha)}`);
+      lineas.push(`Departamento: ${STATE.datos.departamento || "-"}`);
+      lineas.push(`Evaluador: ${STATE.datos.evaluador || "-"}`);
+      lineas.push(`Estado: ${STATE.datos.estado || "-"}`);
+      lineas.push(`CAU: ${STATE.datos.cau || "-"}`);
+      lineas.push(`Alumno: ${alumnoTxt}`);
+      lineas.push(`Adjuntos: ${audioTxt} · ${capturasTxt}`);
+      lineas.push("");
+      lineas.push(sep);
+      lineas.push("");
+      lineas.push("🔹 CRITERIOS EVALUADOS:");
+
+      tpl.bloques.forEach((bloque, idx) => {
+        const bRes = res.bloques[idx];
+        const pctNum = bRes.esTodoNA ? null : Math.round(bRes.porcentajeBloque);
+        const pctTxt = bRes.esTodoNA ? "N/A" : `${pctNum}%`;
+        const semaforo = bRes.esTodoNA
+          ? "⚪"
+          : pctNum >= CONFIG.objetivoCalidad
+            ? "🟢"
+            : "🔴";
+
+        lineas.push("");
+        lineas.push(`▶ ${bloque.titulo.toUpperCase()} [${bloque.peso}%] — ${semaforo} ${pctTxt}`);
+
+        bloque.items.forEach((item) => {
+          const st = STATE.evaluacion.items[item.id];
+          const icono = st === "Cumple" ? "✅" : st === "No cumple" ? "❌" : "⚪";
+          const sufijoSinEvaluar = !st ? " (Sin evaluar)" : "";
+          lineas.push(`${icono} ${item.titulo}${sufijoSinEvaluar}`);
+        });
+
+        const obs = (STATE.evaluacion.observacionesBloque[bloque.id] || "").trim();
+        if (obs) {
+          lineas.push(`💬 Observación: ${obs}`);
+        }
+      });
+
+      lineas.push("");
+      lineas.push(sep);
+      lineas.push("");
+      lineas.push("📊 RESULTADO FINAL:");
+      lineas.push(`Puntaje: ${res.puntajeFinal}%`);
+      lineas.push(`Objetivo de Calidad: ${CONFIG.objetivoCalidad}%`);
+      lineas.push(`Estado: ${res.cumpleObjetivo ? "Aprobado" : "No aprobado"}`);
+      if (res.hayErrorCritico) {
+        lineas.push(`⚠️ Error Crítico: ${res.criticosActivados.map((c) => c.titulo).join(", ")} (Nota final: 0%)`);
+      }
+
+      lineas.push("");
+      lineas.push(sep);
+      lineas.push("");
+      lineas.push("⚙️ GESTIÓN DE PROCESOS, HERRAMIENTAS Y CONTROL OPERATIVO:");
+      tpl.gestion.forEach((g) => {
+        const resp = STATE.evaluacion.gestion[g.id] || "—";
+        lineas.push(`- ${g.pregunta} ${resp}`);
+      });
+
+      lineas.push("");
+      lineas.push(sep);
+      lineas.push("");
+      lineas.push("⚠️ CONTEXTO OPERATIVO:");
+      tpl.contexto.forEach((ctx) => {
+        const resp = STATE.evaluacion.contexto[ctx.id] || "—";
+        lineas.push(`- ${ctx.pregunta} ${resp}`);
+      });
+      if ((STATE.evaluacion.contextoObs || "").trim()) {
+        lineas.push(`💬 Observaciones de contexto: ${STATE.evaluacion.contextoObs.trim()}`);
+      }
+
+      lineas.push("");
+      lineas.push(sep);
+      lineas.push("");
+      lineas.push("💪 FORTALEZAS IDENTIFICADAS:");
+      lineas.push((STATE.evaluacion.fortalezas || "").trim() || "-");
+
+      lineas.push("");
+      lineas.push(sep);
+      lineas.push("");
+      lineas.push("🎯 OPORTUNIDADES DE MEJORA:");
+      lineas.push((STATE.evaluacion.oportunidades || "").trim() || "-");
+
+      lineas.push("");
+      lineas.push(sep);
+      lineas.push("");
+      lineas.push("📌 PLAN DE ACCIÓN / COMPROMISOS:");
+      lineas.push((STATE.evaluacion.planAccion || "").trim() || "-");
+
+      return lineas.join("\n");
+    }
+
+    function copiarDevolucion() {
+      const texto = construirTextoPlanoReporte();
+      copiarTextoPortapapeles(texto);
+
+      const btn = document.getElementById("btn-copiar-devolucion");
+      const lbl = document.getElementById("btn-copiar-texto");
+      lbl.textContent = "¡Copiado!";
+      btn.classList.remove("bg-slate-800", "hover:bg-slate-900");
+      btn.classList.add("bg-emerald-600", "hover:bg-emerald-700");
+
+      mostrarToast("Informe completo copiado al portapapeles.", "success");
+
+      setTimeout(() => {
+        lbl.textContent = "Copiar devolución";
+        btn.classList.remove("bg-emerald-600", "hover:bg-emerald-700");
+        btn.classList.add("bg-slate-800", "hover:bg-slate-900");
+      }, 2500);
+    }
+
+    function copiarTextoPortapapeles(texto) {
+      const textarea = document.createElement("textarea");
+      textarea.value = texto;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+      } catch (e) {
+        console.warn("No se pudo copiar al portapapeles", e);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function enviarPorEmail() {
+      const textoReporte = construirTextoPlanoReporte();
+      const res = calcularResultados();
+      const tpl = CONFIG.plantillas[STATE.datos.plantilla];
+      const asesora = STATE.datos.asesora || "ASESORA";
+      const emailAsesora = CONFIG.emailsAsesoras[asesora] || STATE.integracion.emailDestinoPorDefecto || "";
+      const asunto = `Auditoría de Persistencia (${tpl.nombreCorto}) - ${asesora} [${res.puntajeFinal}%]`;
+
+      // Copiar automáticamente el reporte completo al portapapeles antes de abrir el correo
+      copiarTextoPortapapeles(textoReporte);
+
+      STATE.pendingEmailAction = {
+        email: emailAsesora,
+        asunto: asunto
+      };
+
+      const msgEl = document.getElementById("email-confirm-mensaje");
+      if (emailAsesora) {
+        msgEl.innerHTML = `El reporte se copió al portapapeles. Se abrirá el correo para <strong>${escaparHTML(asesora)}</strong> (<span class="text-[#1e3a8a] font-medium">${escaparHTML(emailAsesora)}</span>); solo tenés que pegar (<strong>Ctrl + V</strong>) el contenido en el cuerpo del mail.`;
+      } else {
+        msgEl.innerHTML = `El reporte se copió al portapapeles. No se encontró un correo asignado para <strong>${escaparHTML(asesora)}</strong>; se abrirá tu gestor de correo para que completes el destinatario y pegues (<strong>Ctrl + V</strong>) el contenido.`;
+      }
+
+      const modal = document.getElementById("email-confirm-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function cerrarModalEmailConfirm() {
+      const modal = document.getElementById("email-confirm-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function confirmarYAbriEmail() {
+      cerrarModalEmailConfirm();
+      if (!STATE.pendingEmailAction) return;
+
+      const { email, asunto } = STATE.pendingEmailAction;
+      const mailtoUrl = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(asunto)}`;
+      window.open(mailtoUrl, "_blank");
+    }
+
+    async function guardarEnGoogleDrive() {
+      const scriptUrl = STATE.integracion.googleScriptUrl;
+      if (!scriptUrl || !scriptUrl.startsWith("http")) {
+        mostrarToast("Configurá primero la URL de tu Google Apps Script en el botón ⚙ arriba a la derecha.", "error");
+        abrirModalConfig();
+        return;
+      }
+
+      const btn = document.getElementById("btn-guardar-drive");
+      const btnTexto = document.getElementById("btn-drive-texto");
+      const banner = document.getElementById("drive-result-banner");
+
+      btn.disabled = true;
+      btn.classList.add("opacity-70", "cursor-wait");
+      btnTexto.textContent = "Subiendo a Drive...";
+
+      try {
+        const res = calcularResultados();
+        const tpl = CONFIG.plantillas[STATE.datos.plantilla];
+        const textoReporte = construirTextoPlanoReporte();
+
+        const audiosPayload = [];
+        for (const audioFile of STATE.adjuntos.audios) {
+          const b64Audio = await archivoABase64(audioFile);
+          audiosPayload.push({
+            name: audioFile.name,
+            mimeType: audioFile.type || "audio/mpeg",
+            base64: b64Audio
+          });
+        }
+
+        const capturasPayload = [];
+        for (const capFile of STATE.adjuntos.capturas) {
+          const b64Cap = await archivoABase64(capFile);
+          capturasPayload.push({
+            name: capFile.name,
+            mimeType: capFile.type || "image/png",
+            base64: b64Cap
+          });
+        }
+
+        const payload = {
+          action: "save_drive",
+          folderId: STATE.integracion.driveFolderId || "1oelDy5AJaXPHQm5YciCMJ7wOL6Jf2CDW",
+          fecha: STATE.datos.fecha,
+          fechaLatam: formatearFechaLatam(STATE.datos.fecha),
+          asesora: STATE.datos.asesora || "Sin_Asesora",
+          cau: STATE.datos.cau || "",
+          tipoCorto: STATE.datos.plantilla === "REINSCRIPCIÓN" ? "RI" : "SA",
+          estado: STATE.datos.estado || "",
+          alumnoNombre: STATE.datos.alumnoNombre || "",
+          alumnoDni: STATE.datos.alumnoDni || "",
+          alumno: STATE.datos.alumnoNombre || STATE.datos.alumnoDni || "Sin_Alumno",
+          plantilla: tpl.nombreCorto,
+          puntajeFinal: res.puntajeFinal,
+          reporteTexto: textoReporte,
+          audios: audiosPayload,
+          capturas: capturasPayload
+        };
+
+        const response = await fetch(scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        let data = null;
+        try {
+          data = await response.json();
+        } catch (e) {
+          data = { status: "ok" };
+        }
+
+        if (data && data.status === "error") {
+          throw new Error(data.message || "Error devuelto por Google Apps Script");
+        }
+
+        banner.classList.remove("hidden");
+        if (data && data.folderUrl) {
+          const linkPlanillaHTML = data.sheetUrl
+            ? `<a href="${escaparHTML(data.sheetUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-700 underline hover:text-emerald-900">📊 Abrir planilla de promedios →</a>`
+            : "";
+          banner.innerHTML = `
+            <span class="text-emerald-700 font-semibold">✅ Guardado en Google Drive (${escaparHTML(data.folderName || "Carpeta creada")})</span>
+            <div class="flex flex-wrap items-center gap-3">
+              ${linkPlanillaHTML}
+              <a href="${escaparHTML(data.folderUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#2563eb] underline hover:text-[#1e3a8a]">
+                📁 Abrir carpeta en Drive →
+              </a>
+            </div>
+          `;
+        } else {
+          banner.innerHTML = `
+            <span class="text-emerald-700 font-semibold">✅ Solicitud enviada a Google Drive correctamente. Revisá tu carpeta de auditorías.</span>
+          `;
+        }
+        mostrarToast("Auditoría, archivos y promedio guardados en Google Drive.", "success");
+      } catch (err) {
+        console.error(err);
+        banner.classList.remove("hidden");
+        banner.innerHTML = `
+          <span class="text-red-600 font-semibold">⚠ No se pudo conectar con Google Drive: ${escaparHTML(err.message)}. Verificá los permisos de tu Apps Script.</span>
+        `;
+        mostrarToast("Error al guardar en Google Drive. Revisá la configuración.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-70", "cursor-wait");
+        btnTexto.textContent = "Guardar en Google Drive";
+      }
+    }
+
+    function archivoABase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = reader.result || "";
+          const base64 = result.includes(",") ? result.split(",")[1] : result;
+          resolve(base64);
+        };
+        reader.onerror = (error) => reject(error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * REINICIAR EVALUACIÓN (+ Nueva Evaluación)
+     * =========================================================================
+     */
+    function abrirModalReset() {
+      const modal = document.getElementById("confirm-reset-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function cerrarModalReset() {
+      const modal = document.getElementById("confirm-reset-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function ejecutarResetCompleto() {
+      cerrarModalReset();
+
+      document.getElementById("input-asesora").value = "";
+      establecerFechaHoy();
+      document.getElementById("input-departamento").value = "";
+      document.getElementById("input-evaluador").value = "";
+      document.getElementById("input-plantilla").value = "";
+      document.getElementById("input-estado").value = "";
+      document.getElementById("input-cau").value = "";
+      document.getElementById("input-alumno-nombre").value = "";
+      document.getElementById("input-alumno-dni").value = "";
+
+      STATE.adjuntos.audios = [];
+      document.getElementById("input-audio").value = "";
+      renderizarListaAudios();
+      STATE.adjuntos.capturas = [];
+      renderizarListaCapturas();
+
+      STATE.datos = {
+        asesora: "",
+        fecha: document.getElementById("input-fecha").value,
+        departamento: "",
+        evaluador: "",
+        plantilla: "",
+        estado: "",
+        cau: "",
+        alumnoNombre: "",
+        alumnoDni: ""
+      };
+
+      STATE.evaluacion = {
+        criticos: {},
+        items: {},
+        observacionesBloque: {},
+        gestion: {},
+        contexto: {},
+        contextoObs: "",
+        fortalezas: "",
+        oportunidades: "",
+        planAccion: ""
+      };
+
+      document.getElementById("bloques-container").innerHTML = "";
+      document.getElementById("drive-result-banner").classList.add("hidden");
+
+      irAPaso(1);
+      mostrarToast("Formulario listo para una nueva auditoría.", "info");
+    }
+
+    /**
+     * =========================================================================
+     * UTILIDADES GENERALES
+     * =========================================================================
+     */
+    function obtenerIniciales(nombreCompleto) {
+      if (!nombreCompleto || nombreCompleto === "ASESORA SIN DEFINIR") return "--";
+      const partes = nombreCompleto.trim().split(/\s+/);
+      if (partes.length === 1) return partes[0].substring(0, 2).toUpperCase();
+      return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+    }
+
+    function formatearFechaLatam(fechaIso) {
+      if (!fechaIso) return "--/--/----";
+      const [yyyy, mm, dd] = fechaIso.split("-");
+      if (!yyyy || !mm || !dd) return fechaIso;
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function escaparHTML(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function mostrarToast(mensaje, tipo = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+
+      let estilos = "bg-slate-900 text-white border-slate-700";
+      if (tipo === "success") estilos = "bg-emerald-700 text-white border-emerald-600";
+      if (tipo === "error") estilos = "bg-red-600 text-white border-red-500";
+
+      toast.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 ${estilos}`;
+      toast.textContent = mensaje;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+  </script>
+</body>
+</html>
