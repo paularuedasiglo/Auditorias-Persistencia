@@ -797,7 +797,533 @@
 
       // Listas desplegables de la Pantalla 1 (Datos)
       listas: {
-// ... existing code ... -->
+        asesoras: [
+          "AGUSTINA MERA",
+          "AGUSTINA OLIVIERI",
+          "BRISA VARGAS",
+          "CANDELA NUÑEZ",
+          "CANDELA URBANO",
+          "CECILIA KAUFFMAN",
+          "GIULIANA GIULIANI",
+          "LOURDES PEREYRA",
+          "MAGALI CASAS",
+          "MAITENA HEREDIA",
+          "MARIA LIÑARES",
+          "MARIANELA RAC",
+          "MILAGROS PERALTA",
+          "NICOLE RIOS",
+          "ROMINA MONTENEGRO"
+        ],
+        departamentos: ["SIGLO", "TECLAB"],
+        evaluadores: [
+          "PAULA RUEDA",
+          "GIULIANA GIULIANI",
+          "CAMILA MEDINA",
+          "LOURDES ARIAS",
+          "ROMINA MORALES"
+        ],
+        estados: ["GRAL", "PC", "NI", "RECUPERO"],
+        caus: [
+          "SMI02",
+          "DTC01",
+          "CLS01",
+          "SMT04",
+          "HLM01",
+          "MUN02",
+          "BFD02",
+          "TMP02",
+          "LDZ02"
+        ]
+      },
+
+      // Plantillas de auditoría (Podés duplicar una para agregar nuevas)
+      plantillas: {
+        "REINSCRIPCIÓN": {
+          nombreCorto: "Reinscripción",
+          tituloAtributos: "Atributos evaluados Reinscripción",
+          criticos: [
+            {
+              id: "crit_ri_1",
+              titulo: "Falta de Respeto/Trato inadecuado",
+              descripcion: "Trato inadecuado, insultos o agresión verbal al alumno."
+            },
+            {
+              id: "crit_ri_2",
+              titulo: "RI Fraudulenta/Información Falsa",
+              descripcion: "Prometer condiciones inexistentes o engañar deliberadamente."
+            }
+          ],
+          bloques: [
+            {
+              id: "ri_b1",
+              anclaCorta: "1 Uso de plataformas",
+              titulo: "1. Uso de plataformas (CRM, Omnileads y Dialektika)",
+              peso: 25,
+              items: [
+                {
+                  id: "ri_1_1",
+                  titulo: "Dialektika: Mensaje consolidado",
+                  pesoTexto: "3,57%",
+                  peso: 3.57,
+                  descripcion: "Saludo, estado de cursada y desarrollo de la consulta en un único bloque. No gasta msjs extras."
+                },
+                {
+                  id: "ri_1_2",
+                  titulo: "Dialektika y Omnileads: Autonomía y Pre-chequeo",
+                  pesoTexto: "3,57%",
+                  peso: 3.57,
+                  descripcion: "Revisa sistemas internos y legajo; no solicita datos que ya posee (DNI/materia)."
+                },
+                {
+                  id: "ri_1_3",
+                  titulo: "Omnileads: Volumen de llamados",
+                  pesoTexto: "3,57%",
+                  peso: 3.57,
+                  descripcion: "Cantidad de llamados acorde a objetivos (teniendo en cuenta excepciones de imposibilidad y casos particulares). 25 llamados diarios."
+                },
+                {
+                  id: "ri_1_4",
+                  titulo: "CRM: Tipificación correcta",
+                  pesoTexto: "3,57%",
+                  peso: 3.57,
+                  descripcion: "Estado y subestado correctos. Coinciden con el comentario."
+                },
+                {
+                  id: "ri_1_5",
+                  titulo: "CRM: Recomendación de materias",
+                  pesoTexto: "3,57%",
+                  peso: 3.57,
+                  descripcion: "Recomendación de materias correctamente asentada en el CRM."
+                },
+                {
+                  id: "ri_1_6",
+                  titulo: "CRM: Interacciones",
+                  pesoTexto: "3,57%",
+                  peso: 3.57,
+                  descripcion: "Deja detallado lo que se habló con el alumno, si hubo intentos de contacto y la respuesta o no respuesta que se obtuvo."
+                },
+                {
+                  id: "ri_1_7",
+                  titulo: "CRM: Próximo contacto",
+                  pesoTexto: "3,57%",
+                  peso: 3.57,
+                  descripcion: "Hace uso de fecha de próximo contacto y la cumple."
+                }
+              ]
+            },
+            {
+              id: "ri_b2",
+              anclaCorta: "2 Indagación y Empatía",
+              titulo: "2. Indagación y Empatía Comercial",
+              peso: 20,
+              items: [
+                {
+                  id: "ri_2_1",
+                  titulo: "Consultar cómo quiere cursar",
+                  pesoTexto: "4%",
+                  peso: 4,
+                  descripcion: "Indaga disponibilidad y preferencia de cursada antes de bajar directo de 6 a 3 materias."
+                },
+                {
+                  id: "ri_2_2",
+                  titulo: "Validar emociones y dificultades",
+                  pesoTexto: "4%",
+                  peso: 4,
+                  descripcion: "Escucha activa y empatía ante dificultades económicas o trabas del alumno."
+                },
+                {
+                  id: "ri_2_3",
+                  titulo: "Información de inicio de RI",
+                  pesoTexto: "4%",
+                  peso: 4,
+                  descripcion: "Asegura que el alumno reciba la info con los mayores beneficios de reinscripción."
+                },
+                {
+                  id: "ri_2_4",
+                  titulo: "Indagación de medios de pago",
+                  pesoTexto: "4%",
+                  peso: 4,
+                  descripcion: "Consulta sobre la tarjeta o banco que utiliza habitualmente el alumno."
+                },
+                {
+                  id: "ri_2_5",
+                  titulo: "Indagación sobre otros descuentos (empresa amiga, monotributo, etc.)",
+                  pesoTexto: "4%",
+                  peso: 4,
+                  descripcion: "Pregunta sobre posibles descuentos corporativos o convenios para aplicar."
+                }
+              ]
+            },
+            {
+              id: "ri_b3",
+              anclaCorta: "3 Bajada de Oferta",
+              titulo: "3. Bajada de Oferta y Aranceles",
+              peso: 25,
+              items: [
+                {
+                  id: "ri_3_1",
+                  titulo: "Encuadre financiero sin asustar",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Explica precio, paquete que abona, opciones de pago (mat+tka/tkdif) y diferencias con período anterior sin alarmar."
+                },
+                {
+                  id: "ri_3_2",
+                  titulo: "Recomendación de materias",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Explica con claridad las materias sugeridas y el porqué de la recomendación."
+                },
+                {
+                  id: "ri_3_3",
+                  titulo: "Explicación de cuotas y descuentos",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Detalla claridad sobre descuentos comerciales, adicionales y cuotas."
+                },
+                {
+                  id: "ri_3_4",
+                  titulo: "Ofrecimiento de pago semestral/bimestral/matrícula",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Ofrece alternativas de pago y combinaciones de medios de pago."
+                }
+              ]
+            },
+            {
+              id: "ri_b4",
+              anclaCorta: "4 Objeción y Cierre",
+              titulo: "4. Objeción, Cierre y Recontacto",
+              peso: 30,
+              items: [
+                {
+                  id: "ri_4_1",
+                  titulo: "Rebate de objeciones: Precio/Valor",
+                  pesoTexto: "3,75%",
+                  peso: 3.75,
+                  descripcion: "Explica precio y hace hincapié en que el descuento actual es muy alto y conviene aprovecharlo ahora."
+                },
+                {
+                  id: "ri_4_2",
+                  titulo: "Rebate de objeciones: Argumento de ahorro y comparación",
+                  pesoTexto: "3,75%",
+                  peso: 3.75,
+                  descripcion: "Explica por qué es beneficioso abonar ahora, comparando con lo abonado anteriormente y cuál es el ahorro con los descuentos aplicados."
+                },
+                {
+                  id: "ri_4_3",
+                  titulo: "Rebate de objeciones: Ofrece otros medios de pago",
+                  pesoTexto: "3,75%",
+                  peso: 3.75,
+                  descripcion: "Brinda alternativas de pago viables cuando el alumno no dispone de tarjeta."
+                },
+                {
+                  id: "ri_4_4",
+                  titulo: "Rebate de objeciones: Ofrece arancel A",
+                  pesoTexto: "3,75%",
+                  peso: 3.75,
+                  descripcion: "Ofrece alternativas de cursada/arancel A cuando no puede abonar el paquete completo."
+                },
+                {
+                  id: "ri_4_5",
+                  titulo: "Pacta recontacto clave",
+                  pesoTexto: "5%",
+                  peso: 5,
+                  descripcion: "Agenda fecha y hora específica de seguimiento, especialmente para fechas críticas como cierre de tarjeta o finalización de cuotas."
+                },
+                {
+                  id: "ri_4_6",
+                  titulo: "No deja que el alumno maneje la llamada",
+                  pesoTexto: "5%",
+                  peso: 5,
+                  descripcion: "Mantiene la calma y ofrece opciones con seguridad aunque el alumno sea seco o difícil. Siempre lleva el control."
+                },
+                {
+                  id: "ri_4_7",
+                  titulo: "Cierre",
+                  pesoTexto: "5%",
+                  peso: 5,
+                  descripcion: "Intenta que el alumno abone lo antes posible para evitar dilatar el pago. Pregunta si quiere abonar hoy y envía el link de pago si es necesario."
+                }
+              ]
+            }
+          ],
+          gestion: [
+            {
+              id: "ri_g1",
+              pregunta: "¿Se cerró la RI en la gestión?",
+              descripcion: "Logró concretar la reinscripción (pago/matrícula) durante el contacto auditado.",
+              opciones: ["Sí", "No", "N/A"]
+            },
+            {
+              id: "ri_g2",
+              pregunta: "¿Logró combinar RI con Académicos?",
+              descripcion: "Aprovechó el llamado de RI para realizar seguimiento académico (TPs, parciales, regularidad) y viceversa.",
+              opciones: ["Sí", "No", "N/A"]
+            },
+            {
+              id: "ri_g3",
+              pregunta: "¿Utiliza correctamente las métricas y apartados del CRM (Retención y Persistencia)?",
+              descripcion: "Analiza Mi Reinscripción, Proyección (General/1ra Cohorte), Objetivo Mes a Mes, CMA, Proyección Académica, Pendientes de entrega/rendir y Alumnos en libre por nota para priorizar y organizar su día.",
+              opciones: ["Sí", "No", "N/A"]
+            },
+            {
+              id: "ri_g4",
+              pregunta: "¿Utiliza correctamente las herramientas propias de Siglo 21 (BC y La Nube)?",
+              descripcion: "Consulta y aplica Base de Conocimiento (BC) y La Nube para validar normativas, aranceles, procesos y comunicados vigentes.",
+              opciones: ["Sí", "No", "N/A"]
+            },
+            {
+              id: "ri_g5",
+              pregunta: "¿Cumple con las tareas diarias y campañas en tiempo y forma?",
+              descripcion: "Gestiona en plazo las campañas asignadas en HubSpot y respeta los bloques horarios establecidos para RI y Seguimiento Académico.",
+              opciones: ["Sí", "No", "N/A"]
+            }
+          ],
+          contexto: [
+            {
+              id: "ri_c1",
+              pregunta: "¿Tuvo imposibilidad de llamar por temas del CAU (internet/ruido)?",
+              opciones: ["Sí", "No"]
+            },
+            {
+              id: "ri_c2",
+              pregunta: "¿Tuvo asignaciones especiales que ocupan tiempo de asesoramiento (OpenClass/Pre21/Exámenes)?",
+              opciones: ["Sí", "No"]
+            }
+          ]
+        },
+
+        "SEGUIMIENTO ACADÉMICO": {
+          nombreCorto: "Seguimiento Académico",
+          tituloAtributos: "Atributos evaluados - Seguimiento académico",
+          criticos: [
+            {
+              id: "crit_sa_1",
+              titulo: "Falta de Respeto/Trato inadecuado",
+              descripcion: "Trato inadecuado, insultos o agresión verbal al alumno."
+            },
+            {
+              id: "crit_sa_2",
+              titulo: "Información Académica Falsa/Negligencia Grave",
+              descripcion: "Brindar fechas, correlatividades o condiciones de aprobación erróneas que perjudiquen la cursada."
+            }
+          ],
+          bloques: [
+            {
+              id: "sa_b1",
+              anclaCorta: "1 Uso de plataformas",
+              titulo: "1. Uso de plataformas (CRM, Omnileads y Dialektika)",
+              peso: 20,
+              items: [
+                {
+                  id: "sa_1_1",
+                  titulo: "Dialektika: Mensaje consolidado",
+                  pesoTexto: "3%",
+                  peso: 3,
+                  descripcion: "Saludo, estado de cursada y desarrollo de la consulta en un único bloque. No gasta msjs extras."
+                },
+                {
+                  id: "sa_1_2",
+                  titulo: "Dialektika y Omnileads: Autonomía y Pre-chequeo",
+                  pesoTexto: "3%",
+                  peso: 3,
+                  descripcion: "Revisa portal del alumno, CRM y legajo antes de contactar; no solicita datos que ya posee (DNI, materia o condición)."
+                },
+                {
+                  id: "sa_1_3",
+                  titulo: "Omnileads: Frecuencia y prioridad de llamados",
+                  pesoTexto: "5%",
+                  peso: 5,
+                  descripcion: "Mantiene frecuencia de llamados acorde a objetivos, dando prioridad a NI, PC y alumnos críticos."
+                },
+                {
+                  id: "sa_1_4",
+                  titulo: "CRM: Recomendación de materias",
+                  pesoTexto: "3%",
+                  peso: 3,
+                  descripcion: "Sugerencia académica y correlatividades correctamente asentadas en CRM."
+                },
+                {
+                  id: "sa_1_5",
+                  titulo: "CRM: Interacciones y seguimiento",
+                  pesoTexto: "3%",
+                  peso: 3,
+                  descripcion: "Deja detallado en comentarios lo hablado con el alumno, intentos de contacto, respuesta y no respuesta, estado de TPs/parciales."
+                },
+                {
+                  id: "sa_1_6",
+                  titulo: "CRM: Próximo contacto",
+                  pesoTexto: "3%",
+                  peso: 3,
+                  descripcion: "Hace uso de fecha de próximo contacto en agenda para seguimiento académico y la cumple."
+                }
+              ]
+            },
+            {
+              id: "sa_b2",
+              anclaCorta: "2 Indagación y Empatía",
+              titulo: "2. Indagación y Empatía Académica",
+              peso: 25,
+              items: [
+                {
+                  id: "sa_2_1",
+                  titulo: "Indaga situación y tiempos de cursada",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Consulta disponibilidad horaria, ritmo de estudio y preferencias antes de recomendar carga de materias o estrategias."
+                },
+                {
+                  id: "sa_2_2",
+                  titulo: "Valida emociones y dificultades académicas",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Escucha activa, contención y empatía ante frustraciones, nervios de examen, desaprobados o falta de tiempo."
+                },
+                {
+                  id: "sa_2_3",
+                  titulo: "Detección temprana de riesgos de abandono",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Identifica alertas (materias libres por nota, TPs vencidos, baja actividad en campus) para intervenir a tiempo."
+                },
+                {
+                  id: "sa_2_4",
+                  titulo: "Indagación integral de cursada (Checklist NI/Avance)",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "En alumnos nuevos (NI/PC) o en curso, verifica ingreso al portal, materiales y comprensión de modalidad (ED/Home)."
+                }
+              ]
+            },
+            {
+              id: "sa_b3",
+              anclaCorta: "3 Vencimientos y Parciales",
+              titulo: "3. Acompañamiento en Vencimientos, Parciales y Simuladores",
+              peso: 25,
+              items: [
+                {
+                  id: "sa_3_1",
+                  titulo: "Recordatorios oportunos de vencimientos de TPs",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Anticipa y recuerda con tiempo las fechas límite de entrega de Trabajos Prácticos (TP 1 a TP 4), evitando demoras en la entrega."
+                },
+                {
+                  id: "sa_3_2",
+                  titulo: "Acompañamiento e inscripción a parciales",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Informa plazos, recuerda la inscripción a Parcial 1 y Parcial 2 en fecha y verifica que tenga turno/fecha asignada."
+                },
+                {
+                  id: "sa_3_3",
+                  titulo: "Insistencia activa con simuladores",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Promueve el uso de simuladores previos al examen para asegurar la aprobación."
+                },
+                {
+                  id: "sa_3_4",
+                  titulo: "Seguimiento para regularidad, promoción y rehacer trabajos prácticos",
+                  pesoTexto: "6,25%",
+                  peso: 6.25,
+                  descripcion: "Explica con claridad las condiciones para promocionar o regularizar la materia e insiste en rehacer TP MEC o instancias pendientes."
+                }
+              ]
+            },
+            {
+              id: "sa_b4",
+              anclaCorta: "4 Liderazgo y Cierre",
+              titulo: "4. Liderazgo de Gestión, Cierre y Recontacto Académico",
+              peso: 30,
+              items: [
+                {
+                  id: "sa_4_1",
+                  titulo: "Rebate de objeciones y motivación para continuar",
+                  pesoTexto: "6%",
+                  peso: 6,
+                  descripcion: "Supera excusas de falta de tiempo o desánimo, reforzando el valor de avanzar y no perder la regularidad de cursada."
+                },
+                {
+                  id: "sa_4_2",
+                  titulo: "Brinda herramientas de la universidad",
+                  pesoTexto: "6%",
+                  peso: 6,
+                  descripcion: "Ofrece talleres, gabinete de bienestar, encuentros con directores de carrera y tutores virtuales para que el alumno avance o se reincorpore a la cursada, según su situación particular."
+                },
+                {
+                  id: "sa_4_3",
+                  titulo: "Guia al alumno cuando está equivocado con su cursada",
+                  pesoTexto: "6%",
+                  peso: 6,
+                  descripcion: "Acompañarlo paso a paso para que entienda dónde está la confusión (en el portal o reglamento) con buena predisposición, aunque el alumno esté enojado. No darle la razón solo para evitar conflictos."
+                },
+                {
+                  id: "sa_4_4",
+                  titulo: "Pacta recontacto académico clave",
+                  pesoTexto: "6%",
+                  peso: 6,
+                  descripcion: "Agenda día y hora específica de seguimiento (post-entrega de TP, post-parcial o cierre de módulo) sin esperar que vuelva solo."
+                },
+                {
+                  id: "sa_4_5",
+                  titulo: "Cierre con acción concreta en portal",
+                  pesoTexto: "6%",
+                  peso: 6,
+                  descripcion: "Finaliza la gestión verificando que el alumno sepa exactamente qué paso realizar hoy en campus (hacer o rehacer TP, inscripción a parcial o simulador)."
+                }
+              ]
+            }
+          ],
+          gestion: [
+            {
+              id: "sa_g1",
+              pregunta: "¿Se resolvió o encauzó la gestión académica del alumno?",
+              descripcion: "Logró que el alumno regularice su situación, confirme inscripción a parcial, entregue TP o despeje su consulta en el contacto.",
+              opciones: ["Sí", "No", "N/A"]
+            },
+            {
+              id: "sa_g2",
+              pregunta: "¿Logró combinar Seguimiento Académico con RI?",
+              descripcion: "Aprovechó el llamado o chat académico para indagar estado de reinscripción/pagos y viceversa.",
+              opciones: ["Sí", "No", "N/A"]
+            },
+            {
+              id: "sa_g3",
+              pregunta: "¿Utiliza correctamente las métricas y apartados del CRM (Retención y Persistencia)?",
+              descripcion: "Analiza CMA (materias aprobadas por alumno), Proyección Académica (promoción/regularidad/libre por nota), Pendientes de entrega/rendir (TP 1-4 sin hacer, parciales sin fecha o no rendidos) y Alumnos en libre por nota para organizar su día.",
+              opciones: ["Sí", "No", "N/A"]
+            },
+            {
+              id: "sa_g4",
+              pregunta: "¿Utiliza correctamente las herramientas propias de Siglo 21 (BC y La Nube)?",
+              descripcion: "Consulta y aplica Base de Conocimiento (BC) y La Nube para validar reglamentos académicos, calendario de exámenes, correlatividades y procesos vigentes.",
+              opciones: ["Sí", "No", "N/A"]
+            },
+            {
+              id: "sa_g5",
+              pregunta: "¿Cumple con las tareas diarias y campañas en tiempo y forma?",
+              descripcion: "Envía en plazo los recordatorios semanales de vencimientos de TPs e inscripciones a parciales, gestiona campañas de HubSpot y respeta los horarios asignados para Académicos y RI.",
+              opciones: ["Sí", "No", "N/A"]
+            }
+          ],
+          contexto: [
+            {
+              id: "sa_c1",
+              pregunta: "¿Tuvo imposibilidad de llamar por temas del CAU (internet/ruido)?",
+              opciones: ["Sí", "No"]
+            },
+            {
+              id: "sa_c2",
+              pregunta: "¿Tuvo asignaciones especiales que ocupan tiempo de asesoramiento (OpenClass/Pre21/Exámenes presenciales)?",
+              opciones: ["Sí", "No"]
+            }
+          ]
+        }
+      }
+    };
+
     const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
   try {
     var payload = JSON.parse(e.postData.contents);
